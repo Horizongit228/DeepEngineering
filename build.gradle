@@ -1,0 +1,51 @@
+plugins { id 'fabric-loom' version '1.7.4' }
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+repositories { mavenCentral() }
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+loom {
+    runs {
+        gameTest {
+            server()
+            name 'Deep Engineering GameTest'
+            vmArg '-Dfabric-api.gametest'
+            runDir 'build/gametest'
+        }
+    }
+}
+def textureDir = layout.buildDirectory.dir('generated/deepEngineeringTextures')
+sourceSets.main.resources.srcDir(textureDir)
+tasks.register('generateTextures', JavaExec) {
+    inputs.file('tools/TextureGenerator.java')
+    outputs.dir(textureDir)
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    mainClass = 'tools/TextureGenerator.java'
+    args textureDir.get().asFile.absolutePath
+    jvmArgs '-Djava.awt.headless=true'
+}
+processResources {
+    dependsOn tasks.named('generateTextures')
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+}
+tasks.named('runGameTest') {
+    doFirst {
+        def dir = file('build/gametest')
+        dir.mkdirs()
+        new File(dir, 'eula.txt').text = 'eula=true\n'
+    }
+}

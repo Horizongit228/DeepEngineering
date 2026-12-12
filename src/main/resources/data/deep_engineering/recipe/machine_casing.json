@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ILI",
+    "L L",
+    "ILI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "deep_engineering:lead_ingot"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:machine_casing",
+    "count": 1
+  }
+}

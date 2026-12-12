@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "GCG",
+    "IPI"
+  ],
+  "key": {
+    "H": {
+      "item": "deep_engineering:drill_head"
+    },
+    "G": {
+      "item": "deep_engineering:mechanical_gear"
+    },
+    "C": {
+      "item": "deep_engineering:machine_casing"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:basic_drill",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "deep_engineering:deepslate_tin_ore"
+  },
+  "result": {
+    "id": "deep_engineering:tin_ingot"
+  },
+  "experience": 0.4,
+  "cookingtime": 100
+}

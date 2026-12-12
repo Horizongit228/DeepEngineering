@@ -1,0 +1,40 @@
+name: Build Deep Engineering
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Compile and remap mod
+        run: gradle --no-daemon build
+      - name: Upload installable mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeepEngineering-0.1.0-Fabric-1.21.1
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
+      - name: Run server GameTests
+        run: gradle --no-daemon runGameTest
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameTest-logs
+          path: build/gametest/logs/
+          if-no-files-found: ignore

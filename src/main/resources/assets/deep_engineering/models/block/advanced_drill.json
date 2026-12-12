@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "deep_engineering:block/advanced_drill_front",
+    "side": "deep_engineering:block/machine_side",
+    "top": "deep_engineering:block/advanced_drill_top"
+  }
+}

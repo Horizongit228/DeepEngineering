@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "deep_engineering:crushed_silver"
+  },
+  "result": {
+    "id": "deep_engineering:silver_ingot"
+  },
+  "experience": 0.8,
+  "cookingtime": 100
+}

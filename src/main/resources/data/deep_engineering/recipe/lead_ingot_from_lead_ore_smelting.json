@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "deep_engineering:lead_ore"
+  },
+  "result": {
+    "id": "deep_engineering:lead_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

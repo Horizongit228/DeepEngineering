@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " H ",
+    "SBS",
+    "GCG"
+  ],
+  "key": {
+    "H": {
+      "item": "deep_engineering:hardened_drill_head"
+    },
+    "S": {
+      "item": "deep_engineering:silver_ingot"
+    },
+    "B": {
+      "item": "deep_engineering:basic_drill"
+    },
+    "G": {
+      "item": "deep_engineering:mechanical_gear"
+    },
+    "C": {
+      "item": "deep_engineering:machine_casing"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:advanced_drill",
+    "count": 1
+  }
+}

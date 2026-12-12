@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "DID",
+    " S "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "I": {
+      "item": "deep_engineering:drill_head"
+    },
+    "S": {
+      "item": "deep_engineering:silver_ingot"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:hardened_drill_head",
+    "count": 1
+  }
+}

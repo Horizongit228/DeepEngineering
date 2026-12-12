@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "GCG",
+    "IPI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "G": {
+      "item": "deep_engineering:mechanical_gear"
+    },
+    "C": {
+      "item": "deep_engineering:machine_casing"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:ore_crusher",
+    "count": 1
+  }
+}

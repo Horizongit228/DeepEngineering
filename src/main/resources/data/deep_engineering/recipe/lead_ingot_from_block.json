@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "deep_engineering:lead_block"
+    }
+  ],
+  "result": {
+    "id": "deep_engineering:lead_ingot",
+    "count": 9
+  }
+}

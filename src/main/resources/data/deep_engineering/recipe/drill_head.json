@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "IBI",
+    " B "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "deep_engineering:bronze_plate"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:drill_head",
+    "count": 1
+  }
+}

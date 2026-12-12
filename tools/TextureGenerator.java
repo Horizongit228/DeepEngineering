@@ -1,0 +1,96 @@
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.nio.file.*;
+import java.util.Random;
+import javax.imageio.ImageIO;
+
+// Original procedural 16x16 pixel art. No external textures or dependencies.
+class TextureGenerator {
+    static Path root;
+    static final String[] METALS = {"tin","lead","silver","tungsten"};
+    static final int[] COLORS = {0x9dc6bf,0x69718d,0xc0e5f1,0x8e876f};
+    static int shade(int rgb,int n) {
+        return (clamp(((rgb>>16)&255)+n)<<16)|(clamp(((rgb>>8)&255)+n)<<8)|clamp((rgb&255)+n);
+    }
+    static int clamp(int x){return Math.max(0,Math.min(255,x));}
+    static void px(BufferedImage b,int x,int y,int c){if(x>=0&&x<16&&y>=0&&y<16)b.setRGB(x,y,0xff000000|c);}
+    static void rect(BufferedImage b,int x,int y,int w,int h,int c){for(int i=x;i<x+w;i++)for(int j=y;j<y+h;j++)px(b,i,j,c);}
+    static BufferedImage image(){return new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB);}
+    static BufferedImage noise(int c,String seed){
+        var b=image();var r=new Random(seed.hashCode());
+        for(int x=0;x<16;x++)for(int y=0;y<16;y++)px(b,x,y,shade(c,r.nextInt(29)-14));
+        return b;
+    }
+    static void save(BufferedImage b,String path)throws Exception{
+        var p=root.resolve(path+".png");Files.createDirectories(p.getParent());ImageIO.write(b,"PNG",p.toFile());
+    }
+    static BufferedImage ore(String n,int c,boolean deep){
+        var b=noise(deep?0x41444a:0x777777,n+(deep?"deep":"stone"));
+        int[][] veins={{3,3},{10,2},{6,8},{13,11},{2,12},{10,6}};
+        for(int[] p:veins){
+            int x=p[0],y=p[1];rect(b,x,y,3,2,shade(c,-40));rect(b,x+1,y-1,2,2,c);
+            px(b,x+1,y-1,shade(c,42));px(b,x+2,y,shade(c,15));
+        }return b;
+    }
+    static BufferedImage ingot(int c){
+        var b=image();rect(b,2,8,12,5,shade(c,-55));rect(b,3,6,10,6,c);
+        rect(b,4,5,8,2,shade(c,40));rect(b,4,7,8,1,shade(c,15));rect(b,3,11,10,1,shade(c,-25));
+        px(b,2,10,shade(c,-20));px(b,13,9,shade(c,-30));return b;
+    }
+    static BufferedImage chunks(int c,boolean crushed){
+        var b=image();int[][] p=crushed?new int[][]{{3,10},{7,12},{11,10},{5,6},{10,5},{12,13}}:new int[][]{{3,8},{8,4},{9,10}};
+        int w=crushed?3:5;
+        for(var q:p){rect(b,q[0],q[1],w,w-1,shade(c,-45));rect(b,q[0]+1,q[1]-1,w-1,w-1,c);px(b,q[0]+1,q[1]-1,shade(c,45));}
+        return b;
+    }
+    static BufferedImage panel(int c){
+        var b=noise(c,"panel"+c);
+        rect(b,0,0,16,1,shade(c,35));rect(b,0,0,1,16,shade(c,25));rect(b,0,15,16,1,shade(c,-45));rect(b,15,0,1,16,shade(c,-45));
+        for(int x:new int[]{2,13})for(int y:new int[]{2,13}){px(b,x,y,0x24272b);px(b,x,y-1,0xd4d7da);}
+        return b;
+    }
+    static BufferedImage gear(){
+        var b=image();int c=0xc48e45;
+        rect(b,4,4,8,8,shade(c,-35));rect(b,6,1,4,14,c);rect(b,1,6,14,4,c);rect(b,3,3,10,10,c);
+        for(int[] q:new int[][]{{3,3},{11,3},{3,11},{11,11}})rect(b,q[0],q[1],2,2,shade(c,25));
+        rect(b,6,6,4,4,shade(c,-55));rect(b,7,7,2,2,0x293039);return b;
+    }
+    static BufferedImage head(int c){
+        var b=image();for(int y=2;y<12;y++){int w=Math.min(6,(y+1)/2);rect(b,8-w,y,w*2,1,c);px(b,8-w,y,shade(c,40));if(y%3==0)rect(b,8-w,y,w*2,1,shade(c,-36));}
+        rect(b,5,12,6,3,0x525a60);rect(b,6,12,2,3,0xb7bfc6);return b;
+    }
+    static BufferedImage front(String n,boolean on){
+        var b=panel(0x515b62);rect(b,2,3,12,10,0x20272d);rect(b,3,4,10,8,0x38434b);
+        int accent=n.equals("advanced_drill")?0x5bbbc5:0xce9b43;
+        if(n.equals("ore_crusher")){
+            for(int y=5;y<12;y+=3){rect(b,4,y,8,2,0x9aadb3);px(b,5,y,0xe4e9e9);px(b,10,y+1,0x56636b);}
+        }else{
+            for(int y=4;y<12;y++){int w=Math.max(1,(12-y)/2);rect(b,8-w,y,w*2,1,y%2==0?accent:shade(accent,-45));}
+        }
+        rect(b,12,2,2,2,on?0x67ff91:0x532c29);rect(b,3,13,10,1,accent);return b;
+    }
+    static BufferedImage top(String n){
+        var b=panel(0x626e74);int c=n.equals("advanced_drill")?0x5bbbc5:0xce9b43;
+        rect(b,4,4,8,8,0x293139);rect(b,5,5,6,6,c);
+        if(!n.equals("ore_crusher")){rect(b,7,2,2,8,shade(c,30));rect(b,5,3,6,2,shade(c,30));}
+        return b;
+    }
+    public static void main(String[] args)throws Exception{
+        root=Path.of(args[0],"assets","deep_engineering","textures");
+        for(int i=0;i<METALS.length;i++){
+            String n=METALS[i];int c=COLORS[i];
+            save(ore(n,c,false),"block/"+n+"_ore");save(ore(n,c,true),"block/deepslate_"+n+"_ore");
+            save(panel(c),"block/"+n+"_block");save(ingot(c),"item/"+n+"_ingot");
+            save(chunks(c,false),"item/raw_"+n);save(chunks(c,true),"item/crushed_"+n);
+        }
+        save(ingot(0xc48e45),"item/bronze_ingot");var plate=panel(0xc48e45);var small=image();
+        for(int x=2;x<14;x++)for(int y=3;y<13;y++)px(small,x,y,plate.getRGB(x,y)&0xffffff);
+        save(small,"item/bronze_plate");save(gear(),"item/mechanical_gear");
+        save(head(0xa6aeb4),"item/drill_head");save(head(0x65c9d2),"item/hardened_drill_head");
+        save(panel(0x667178),"block/machine_casing");var side=panel(0x545e64);
+        for(int y=5;y<=11;y+=2)rect(side,4,y,8,1,0x232b30);save(side,"block/machine_side");
+        for(String n:new String[]{"basic_drill","advanced_drill","ore_crusher"}){
+            save(front(n,false),"block/"+n+"_front");save(front(n,true),"block/"+n+"_on_front");save(top(n),"block/"+n+"_top");
+        }
+    }
+}

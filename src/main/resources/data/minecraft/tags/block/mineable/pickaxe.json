@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "deep_engineering:tin_ore",
+    "deep_engineering:deepslate_tin_ore",
+    "deep_engineering:tin_block",
+    "deep_engineering:lead_ore",
+    "deep_engineering:deepslate_lead_ore",
+    "deep_engineering:lead_block",
+    "deep_engineering:silver_ore",
+    "deep_engineering:deepslate_silver_ore",
+    "deep_engineering:silver_block",
+    "deep_engineering:tungsten_ore",
+    "deep_engineering:deepslate_tungsten_ore",
+    "deep_engineering:tungsten_block",
+    "deep_engineering:machine_casing",
+    "deep_engineering:basic_drill",
+    "deep_engineering:advanced_drill",
+    "deep_engineering:ore_crusher"
+  ]
+}

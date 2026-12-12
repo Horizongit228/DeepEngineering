@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "deep_engineering:deepslate_lead_ore"
+  },
+  "result": {
+    "id": "deep_engineering:lead_ingot"
+  },
+  "experience": 0.5,
+  "cookingtime": 100
+}

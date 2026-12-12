@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "deep_engineering:silver_ore"
+  },
+  "result": {
+    "id": "deep_engineering:silver_ingot"
+  },
+  "experience": 0.8,
+  "cookingtime": 200
+}

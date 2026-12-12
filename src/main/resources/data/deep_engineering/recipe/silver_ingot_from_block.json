@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "deep_engineering:silver_block"
+    }
+  ],
+  "result": {
+    "id": "deep_engineering:silver_ingot",
+    "count": 9
+  }
+}

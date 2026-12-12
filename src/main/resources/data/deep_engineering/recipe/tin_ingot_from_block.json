@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "deep_engineering:tin_block"
+    }
+  ],
+  "result": {
+    "id": "deep_engineering:tin_ingot",
+    "count": 9
+  }
+}

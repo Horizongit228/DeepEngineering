@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "deep_engineering",
+  "version": "${version}",
+  "name": "Deep Engineering",
+  "description": "Finite-resource industrial mining, metal processing and fuel-powered machines.",
+  "authors": [
+    "Deep Engineering contributors"
+  ],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.deepengineering.DeepEngineering"
+    ],
+    "fabric-gametest": [
+      "com.deepengineering.MachineTests"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=0.115.6"
+  }
+}
