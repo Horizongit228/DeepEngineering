@@ -306,4 +306,58 @@ public final class MachineTests implements FabricGameTest {
         var n=q.toInitialChunkDataNbt(c.getWorld().getRegistryManager());
         c.assertTrue(n.getBoolean("VisualOnly")&&!n.contains("Page0"),"Private inventory leaked to visual packet");c.complete();
     }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 60)
+    public void quarryCarvesMultipleTerrainProfiles(TestContext c){
+        var world=c.getWorld();
+        BlockPos center=c.getAbsolutePos(new BlockPos(3,3,3));
+        int cx=center.getX(),cz=center.getZ(),baseY=Math.max(100,world.getSeaLevel()+20);
+        for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++)
+            baseY=Math.max(baseY,world.getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE,cx+x,cz+z)+20);
+        final int y=baseY;
+        try{
+            for(int seed=0;seed<6;seed++){
+                boolean rectangular=seed%2==0;
+                var random=net.minecraft.util.math.random.Random.create(seed*137L+11);
+                for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++){
+                    int variation=x==0&&z==0?0:random.nextInt(3)-1;
+                    for(int h=-10;h<=1;h++){
+                        BlockPos p=new BlockPos(cx+x,y+h,cz+z);
+                        world.setBlockState(p,h<=variation?(h==variation?Blocks.GRASS_BLOCK:Blocks.STONE).getDefaultState():Blocks.AIR.getDefaultState(),3);
+                    }
+                }
+                c.assertTrue(TerracedQuarryFeature.carve(world,cx,cz,3,rectangular,random,
+                    net.minecraft.world.Heightmap.Type.WORLD_SURFACE),"Terrain rejected: "+seed);
+                int depth=TerracedQuarryFeature.depthAt(-1,0,3,rectangular);
+                c.assertTrue(world.getBlockState(new BlockPos(cx-1,y-depth+1,cz)).isAir(),"Excavation failed");
+                c.assertTrue(world.getBlockState(new BlockPos(cx-1,y-depth,cz)).isOf(Blocks.STONE)||
+                    world.getBlockState(new BlockPos(cx-1,y-depth,cz)).isOf(Blocks.ANDESITE),"Missing quarry floor");
+                c.assertTrue(!world.getBlockState(new BlockPos(cx+4,y-2,cz)).isAir(),"Outside boundary damaged");
+                if(!rectangular)c.assertTrue(!world.getBlockState(new BlockPos(cx+3,y-2,cz+3)).isAir(),"Circular corner damaged");
+            }
+        }finally{
+            for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++)for(int h=-10;h<=1;h++)
+                world.setBlockState(new BlockPos(cx+x,y+h,cz+z),Blocks.AIR.getDefaultState(),3);
+        }
+        c.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 50)
+    public void quarryHeadTracksActualMining(TestContext c){
+        BlockPos p=new BlockPos(1,3,1),t=new BlockPos(3,3,3);
+        c.setBlockState(p,DeepEngineering.MINI_QUARRY);
+        c.setBlockState(t,Blocks.STONE);c.setBlockState(t.east(),Blocks.STONE);
+        c.setBlockState(t.south(),Blocks.STONE);c.setBlockState(t.south().east(),Blocks.STONE);
+        BlockPos at=c.getAbsolutePos(t);
+        IndustryEntity q=(IndustryEntity)c.getBlockEntity(p);
+        c.assertTrue(q.configure(new int[]{at.getX(),at.getZ(),at.getX()+1,at.getZ()+1},at.getY(),at.getY()),"Survey rejected");
+        q.setStack(0,new ItemStack(Items.COAL));
+        c.waitAndRun(15,()->{
+            BlockPos head=q.visualHead();
+            c.assertTrue(head!=null&&c.getWorld().getBlockState(head).isAir(),"Head did not follow excavated block");
+            var n=q.toInitialChunkDataNbt(c.getWorld().getRegistryManager());
+            c.assertTrue(n.contains("Head")&&n.getLong("Head")==head.asLong(),"Incorrect synchronized head");
+            c.complete();
+        });
+    }
 }

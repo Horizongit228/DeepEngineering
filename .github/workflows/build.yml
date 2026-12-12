@@ -31,6 +31,24 @@ jobs:
           if-no-files-found: error
       - name: Run server GameTests
         run: gradle --no-daemon runGameTest
+      - name: Client resource and model smoke test
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          set -o pipefail
+          timeout 240s xvfb-run -a gradle --no-daemon runClient -PclientSmoke | tee client-smoke.log
+          grep -q 'DE_CLIENT_SMOKE_OK' client-smoke.log
+      - name: Upload client logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Client-smoke-logs
+          path: |
+            client-smoke.log
+            build/clientSmoke/logs/
+          if-no-files-found: ignore
       - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v4

@@ -20,6 +20,12 @@ tasks.withType(JavaCompile).configureEach {
 }
 loom {
     runs {
+        client {
+            if (project.hasProperty('clientSmoke')) {
+                vmArg '-Ddeepengineering.clientSmoke=true'
+                runDir 'build/clientSmoke'
+            }
+        }
         gameTest {
             server()
             name 'Deep Engineering GameTest'

@@ -52,3 +52,5 @@ GitHub Actions compiles the mod, uploads the remapped JAR, and runs seventeen se
 - Fabric Transfer API for item networks and tanks, including partial bucket transactions and other fluid variants. Existing water/lava bucket NBT migrates automatically. Pumps can move fluid from other API storages. Tank bucket interactions remain water/lava only.
 - Team Reborn Energy 4.1.0 is bundled as a nested mod. External energy API uses the original DE buffer, 1 DE = 1 API unit. Generator exports to compatible consumers; machines accept external sources. No duplication of stored energy, rollback supported.
 - Worldgen uses a surface height placement before biome selection. Server-side carving uses the runtime heightmap when invoked manually.
+
+The GameTests additionally carve six seeded synthetic terrain profiles and verify head coordinates. CI starts a real client under Xvfb/Mesa and checks baked block-state models after the title screen resource reload. This is a startup/model smoke check, not a human visual inspection of a live quarry or a multi-world natural-generation benchmark.
