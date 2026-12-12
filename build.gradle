@@ -49,3 +49,5 @@ tasks.named('runGameTest') {
         new File(dir, 'eula.txt').text = 'eula=true\n'
     }
 }
+
+tasks.named('sourcesJar') { dependsOn tasks.named('generateTextures') }
