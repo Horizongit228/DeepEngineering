@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PMD",
+    "CEC",
+    " C "
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "M": {
+      "item": "deep_engineering:industrial_quarry"
+    },
+    "D": {
+      "item": "deep_engineering:quarry_depot"
+    },
+    "C": {
+      "item": "deep_engineering:machine_casing"
+    },
+    "E": {
+      "item": "deep_engineering:express_pipe"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:industrial_quarry_blueprint",
+    "count": 1
+  }
+}

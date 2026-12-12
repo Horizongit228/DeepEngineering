@@ -98,5 +98,9 @@
   "block.deep_engineering.fluid_tank": "Fluid Tank",
   "block.deep_engineering.fluid_pipe": "Fluid Pipe",
   "block.deep_engineering.power_pipe": "Power Cable",
-  "block.deep_engineering.quarry_head": "Quarry Cutting Head"
+  "block.deep_engineering.quarry_head": "Quarry Cutting Head",
+  "item.deep_engineering.mini_quarry_blueprint": "Quick Mini Quarry Blueprint",
+  "item.deep_engineering.industrial_quarry_blueprint": "Quick Industrial Quarry Blueprint",
+  "item.deep_engineering.mega_quarry_blueprint": "Quick Mega Quarry Blueprint",
+  "blueprint.deep_engineering.quarry_built": "Quarry assembled: %s × %s. Add fuel or energy."
 }

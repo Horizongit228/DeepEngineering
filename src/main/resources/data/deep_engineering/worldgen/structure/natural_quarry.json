@@ -1,0 +1,7 @@
+{
+  "type": "deep_engineering:natural_quarry",
+  "biomes": "#deep_engineering:has_structure/natural_quarry",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

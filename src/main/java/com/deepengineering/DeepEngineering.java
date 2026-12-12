@@ -111,17 +111,19 @@ public final class DeepEngineering implements ModInitializer {
         QUARRY_MARKER = block("quarry_marker", new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(s -> 8)));
         ITEMS.put("survey_tool", Registry.register(Registries.ITEM, id("survey_tool"), new SurveyItem(new Item.Settings().maxCount(1))));
         Registry.register(Registries.FEATURE, id("terraced_quarry"), new TerracedQuarryFeature());
-        BiomeModifications.addFeature(BiomeSelectors.includeByKey(net.minecraft.world.biome.BiomeKeys.PLAINS,
-            net.minecraft.world.biome.BiomeKeys.SUNFLOWER_PLAINS, net.minecraft.world.biome.BiomeKeys.MEADOW,
-            net.minecraft.world.biome.BiomeKeys.SAVANNA, net.minecraft.world.biome.BiomeKeys.STONY_PEAKS),
-            GenerationStep.Feature.LOCAL_MODIFICATIONS,
-            RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("terraced_quarry")));
+        NaturalQuarryStructure.register();
+        quickQuarry("mini_quarry_blueprint",MINI_QUARRY,8);
+        quickQuarry("industrial_quarry_blueprint",INDUSTRIAL_QUARRY,16);
+        quickQuarry("mega_quarry_blueprint",MEGA_QUARRY,32);
         Registry.register(Registries.ITEM_GROUP, RegistryKey.of(RegistryKeys.ITEM_GROUP, id("engineering")),
             FabricItemGroup.builder().displayName(Text.translatable("itemGroup.deep_engineering.engineering"))
                 .icon(() -> new ItemStack(BASIC_DRILL))
                 .entries((context, entries) -> ITEMS.values().forEach(entries::add)).build());
     }
 
+    private static void quickQuarry(String name,IndustryBlock block,int width){
+        ITEMS.put(name,Registry.register(Registries.ITEM,id(name),new QuarryBlueprintItem(new Item.Settings().maxCount(16),block,width)));
+    }
     private static IndustryBlock industry() {
         return new IndustryBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(5.0f, 10.0f)
             .luminance(s -> s.get(IndustryBlock.ACTIVE) ? 5 : 0));

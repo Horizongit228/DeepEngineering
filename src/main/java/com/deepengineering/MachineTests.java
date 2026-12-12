@@ -360,4 +360,31 @@ public final class MachineTests implements FabricGameTest {
             c.complete();
         });
     }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE,tickLimit=120)
+    public void quickQuarryBuildsAndExports(TestContext c){
+        BlockPos p=new BlockPos(2,3,2);c.setBlockState(p,Blocks.STONE);
+        BlockPos at=c.getAbsolutePos(p);
+        c.assertTrue(QuarryBlueprintItem.deploy(c.getWorld(),at,Direction.NORTH,DeepEngineering.MINI_QUARRY,2,pos->true),"Quick quarry deployment failed");
+        IndustryEntity q=(IndustryEntity)c.getBlockEntity(p.up(2));
+        c.assertTrue(q!=null&&c.getBlockState(p.up(2).east(2)).isOf(DeepEngineering.QUARRY_DEPOT),"Missing station blocks");
+        q.setStack(1,new ItemStack(Items.COBBLESTONE,16));
+        c.waitAndRun(60,()->{
+            IndustryEntity depot=(IndustryEntity)c.getBlockEntity(p.up(2).east(2));
+            c.assertTrue(depot.getStack(0).getCount()==16,"Quick quarry output not transferred");c.complete();
+        });
+    }
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE,tickLimit=20)
+    public void quickQuarryPermissionPreflight(TestContext c){
+        BlockPos p=new BlockPos(2,3,2);c.setBlockState(p,Blocks.STONE);
+        c.assertTrue(!QuarryBlueprintItem.deploy(c.getWorld(),c.getAbsolutePos(p),Direction.NORTH,DeepEngineering.MINI_QUARRY,2,pos->false),"Permission bypass");
+        c.assertTrue(c.getBlockState(p).isOf(Blocks.STONE)&&c.getBlockState(p.up()).isAir(),"Failed deployment modified terrain");c.complete();
+    }
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE,tickLimit=20)
+    public void naturalQuarryStructureRegistered(TestContext c){
+        var registry=c.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE);
+        c.assertTrue(registry.get(DeepEngineering.id("natural_quarry")) instanceof NaturalQuarryStructure,"Natural quarry missing from structure registry");
+        c.assertTrue(NaturalQuarryStructure.Piece.depth(0,0,23,false)==21&&NaturalQuarryStructure.Piece.depth(23,23,23,false)==0,"Invalid quarry profile");
+        c.complete();
+    }
 }

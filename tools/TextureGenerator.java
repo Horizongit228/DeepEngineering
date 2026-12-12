@@ -195,5 +195,10 @@ class TextureGenerator {
             if(i==4){rect(b,5,3,6,10,0x263e4d);rect(b,6,7,4,5,0x58a8bf);rect(b,2,3,2,10,0xa0b1b8);rect(b,12,3,2,10,0xa0b1b8);}
             save(b,"block/"+name);px(b,12,2,0x72ef8b);px(b,13,2,0x72ef8b);save(b,"block/"+name+"_on");
         }
+        String[] quick={"mini_quarry_blueprint","industrial_quarry_blueprint","mega_quarry_blueprint"};
+        for(int i=0;i<quick.length;i++){
+            var b=blueprint(i);rect(b,4,4,8,8,0x263e57);rect(b,5,5,6,6,0xe2be67);
+            rect(b,6,6,4,4,0x487aa4);rect(b,7,7,2,2,0xd5e9ef);save(b,"item/"+quick[i]);
+        }
     }
 }

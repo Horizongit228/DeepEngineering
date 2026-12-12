@@ -98,5 +98,9 @@
   "block.deep_engineering.fluid_tank": "Промышленный резервуар",
   "block.deep_engineering.fluid_pipe": "Жидкостная труба",
   "block.deep_engineering.power_pipe": "Энергетический кабель",
-  "block.deep_engineering.quarry_head": "Режущая головка карьера"
+  "block.deep_engineering.quarry_head": "Режущая головка карьера",
+  "item.deep_engineering.mini_quarry_blueprint": "Чертёж быстрого малого карьера",
+  "item.deep_engineering.industrial_quarry_blueprint": "Чертёж быстрого промышленного карьера",
+  "item.deep_engineering.mega_quarry_blueprint": "Чертёж быстрого мегакарьера",
+  "blueprint.deep_engineering.quarry_built": "Карьер собран: %s × %s. Добавьте топливо или энергию."
 }

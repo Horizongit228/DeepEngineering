@@ -57,3 +57,7 @@ The GameTests additionally carve six seeded synthetic terrain profiles and verif
 
 ## 0.4.2 — Client startup hotfix
 The client smoke test accepts first-run accessibility and onboarding screens after resources finish loading, rather than waiting only for TitleScreen. CI uses a null OpenAL backend and installs the Linux narrator library. Rendering skips quarry heads outside loaded client chunks. No registry IDs or saved data formats changed.
+
+## 0.5.0 — Natural quarries and rapid deployment
+- Natural quarry is now a registered multi-chunk structure: /locate structure deep_engineering:natural_quarry. New terrain only. Random-spread spacing 24 chunks, separation 8; biome and relief checks may reject a site. Two excavation shapes, up to 47×47 and 21 deep, stone terraces and a cobblestone haul ramp. The former feature is retained for /place feature but no longer injected into biomes.
+- Three quick quarry blueprints (8×8, 16×16, 32×32 presets) are crafted from the corresponding quarry, depot, express extraction pipe, paper and three machine casings. Right-click a block facing the desired pit. The station searches up to 12 levels for free space, places a three-block foundation and working quarry/pipe/depot, automatically assigns the area and depth to world bottom. Add fuel or energy. Works on uneven ground without flattening it, requires loaded chunks, permission and clear space. Mining top is the maximum surface height capped at 16 above the clicked block. Full polygon survey remains available. No third-party claim integration.
