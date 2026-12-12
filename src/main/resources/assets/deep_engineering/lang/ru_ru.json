@@ -53,5 +53,11 @@
   "block.deep_engineering.deep_tnt": "Глубинный TNT",
   "block.deep_engineering.light_charge": "Лёгкая шашка",
   "block.deep_engineering.mining_charge": "Шахтная шашка",
-  "block.deep_engineering.deep_charge": "Глубинная шашка"
+  "block.deep_engineering.deep_charge": "Глубинная шашка",
+  "item.deep_engineering.basic_drill_blueprint": "Чертёж угольной буровой",
+  "item.deep_engineering.advanced_drill_blueprint": "Чертёж усиленной буровой",
+  "item.deep_engineering.crusher_blueprint": "Чертёж дробильной линии",
+  "item.deep_engineering.shaft_blueprint": "Чертёж шахтной станции",
+  "blueprint.deep_engineering.blocked": "Нельзя построить: освободите место и проверьте права.",
+  "blueprint.deep_engineering.built": "Промышленная установка собрана."
 }

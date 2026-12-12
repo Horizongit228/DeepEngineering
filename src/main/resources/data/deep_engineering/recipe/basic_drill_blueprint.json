@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " CH",
+    "PMH",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chest"
+    },
+    "H": {
+      "item": "minecraft:hopper"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "M": {
+      "item": "deep_engineering:basic_drill"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:basic_drill_blueprint",
+    "count": 1
+  }
+}

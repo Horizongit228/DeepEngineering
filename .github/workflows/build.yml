@@ -24,7 +24,7 @@ jobs:
       - name: Upload installable mod
         uses: actions/upload-artifact@v4
         with:
-          name: DeepEngineering-0.2.0-Fabric-1.21.1
+          name: DeepEngineering-0.3.0-Fabric-1.21.1
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar

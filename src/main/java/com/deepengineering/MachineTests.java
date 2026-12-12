@@ -134,4 +134,53 @@ public final class MachineTests implements FabricGameTest {
             context.complete();
         });
     }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 200)
+    public void blueprintBuildsWorkingCrusherLine(TestContext context) {
+        BlockPos p = new BlockPos(3,2,3);
+        BlockPos origin = context.getAbsolutePos(p);
+        context.assertTrue(BlueprintItem.deploy(context.getWorld(), origin, Direction.NORTH,
+            DeepEngineering.CRUSHER, pos -> true), "Blueprint placement failed");
+        context.assertTrue(context.getBlockState(p.up()).isOf(DeepEngineering.CRUSHER), "Missing crusher");
+        context.assertTrue(context.getBlockState(p).isOf(Blocks.HOPPER), "Missing extraction hopper");
+        var input = (net.minecraft.block.entity.ChestBlockEntity) context.getBlockEntity(p.up(3));
+        input.setStack(0, new ItemStack(Items.COAL));
+        input.setStack(1, new ItemStack(DeepEngineering.ITEMS.get("raw_tin")));
+        context.waitAndRun(170, () -> {
+            var output = (net.minecraft.block.entity.ChestBlockEntity) context.getBlockEntity(p.east());
+            int count=0;
+            for (int i=0;i<output.size();i++) if (output.getStack(i).isOf(DeepEngineering.ITEMS.get("crushed_tin")))
+                count+=output.getStack(i).getCount();
+            context.assertTrue(count==2, "Automated line failed to transfer two crushed ore to chest");
+            context.complete();
+        });
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 20)
+    public void blueprintRejectsObstructedSpace(TestContext context) {
+        BlockPos p = new BlockPos(3,2,3);
+        context.setBlockState(p.up(2), Blocks.STONE);
+        context.assertTrue(!BlueprintItem.deploy(context.getWorld(), context.getAbsolutePos(p), Direction.NORTH,
+            DeepEngineering.BASIC_DRILL, pos -> true), "Built through existing block");
+        context.assertTrue(context.getBlockState(p).isAir(), "Partial construction");
+        context.assertTrue(context.getBlockState(p.up(2)).isOf(Blocks.STONE), "Obstruction removed");
+        context.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 170)
+    public void blueprintDrillProducesCobblestone(TestContext context) {
+        BlockPos p = new BlockPos(3,2,3), target=p.north();
+        context.setBlockState(target, Blocks.STONE);
+        context.setBlockState(target.down(), Blocks.BEDROCK);
+        context.assertTrue(BlueprintItem.deploy(context.getWorld(), context.getAbsolutePos(p), Direction.NORTH,
+            DeepEngineering.BASIC_DRILL, pos -> true), "Drill blueprint failed");
+        var input = (net.minecraft.block.entity.ChestBlockEntity) context.getBlockEntity(p.up(3));
+        input.setStack(0, new ItemStack(Items.COAL));
+        context.waitAndRun(150, () -> {
+            context.assertTrue(context.getBlockState(target).isAir(), "Blueprint drill did not mine");
+            var output = (net.minecraft.block.entity.ChestBlockEntity) context.getBlockEntity(p.east());
+            context.assertTrue(output.getStack(0).isOf(Items.COBBLESTONE), "Drill output not in chest");
+            context.complete();
+        });
+    }
 }

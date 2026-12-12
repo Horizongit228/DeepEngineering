@@ -68,18 +68,27 @@ public final class DeepEngineering implements ModInitializer {
         ADVANCED_DRILL = block("advanced_drill", machine());
         CRUSHER = block("ore_crusher", machine());
         SHAFT_SINKER = block("shaft_sinker", machine());
-        QUARRY_TNT = explosive("quarry_tnt", 3.0f, 60, false);
-        HEAVY_TNT = explosive("heavy_tnt", 5.0f, 80, false);
-        DEEP_TNT = explosive("deep_tnt", 7.0f, 100, false);
-        LIGHT_CHARGE = explosive("light_charge", 1.5f, 40, true);
-        MINING_CHARGE = explosive("mining_charge", 2.5f, 50, true);
-        DEEP_CHARGE = explosive("deep_charge", 3.5f, 60, true);
+        QUARRY_TNT = explosive("quarry_tnt", 4.5f, 60, false);
+        HEAVY_TNT = explosive("heavy_tnt", 7.0f, 80, false);
+        DEEP_TNT = explosive("deep_tnt", 9.5f, 100, false);
+        LIGHT_CHARGE = explosive("light_charge", 3.0f, 40, true);
+        MINING_CHARGE = explosive("mining_charge", 4.5f, 50, true);
+        DEEP_CHARGE = explosive("deep_charge", 6.0f, 60, true);
         MACHINE_TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("machine"),
             BlockEntityType.Builder.create(MachineEntity::new, BASIC_DRILL, ADVANCED_DRILL, CRUSHER, SHAFT_SINKER).build(null));
+        blueprint("basic_drill_blueprint", BASIC_DRILL);
+        blueprint("advanced_drill_blueprint", ADVANCED_DRILL);
+        blueprint("crusher_blueprint", CRUSHER);
+        blueprint("shaft_blueprint", SHAFT_SINKER);
         Registry.register(Registries.ITEM_GROUP, RegistryKey.of(RegistryKeys.ITEM_GROUP, id("engineering")),
             FabricItemGroup.builder().displayName(Text.translatable("itemGroup.deep_engineering.engineering"))
                 .icon(() -> new ItemStack(BASIC_DRILL))
                 .entries((context, entries) -> ITEMS.values().forEach(entries::add)).build());
+    }
+
+    private static void blueprint(String name, MachineBlock machine) {
+        ITEMS.put(name, Registry.register(Registries.ITEM, id(name),
+            new BlueprintItem(new Item.Settings().maxCount(16), machine)));
     }
 
     private static IndustrialTntBlock explosive(String name, float power, int fuse, boolean small) {

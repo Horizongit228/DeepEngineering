@@ -2,11 +2,13 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.nio.file.*;
 import java.util.Random;
+import java.util.zip.ZipFile;
 import javax.imageio.ImageIO;
 
 // Original procedural 16x16 pixel art. No external textures or dependencies.
 class TextureGenerator {
     static Path root;
+    static BufferedImage vanillaStone, vanillaDeep;
     static final String[] METALS = {"tin","lead","silver","tungsten"};
     static final int[] COLORS = {0x9dc6bf,0x69718d,0xc0e5f1,0x8e876f};
     static int shade(int rgb,int n) {
@@ -24,12 +26,27 @@ class TextureGenerator {
     static void save(BufferedImage b,String path)throws Exception{
         var p=root.resolve(path+".png");Files.createDirectories(p.getParent());ImageIO.write(b,"PNG",p.toFile());
     }
+    static BufferedImage vanilla(ZipFile jar,String name)throws Exception{
+        var entry=jar.getEntry("assets/minecraft/textures/block/"+name+".png");
+        if(entry==null)throw new IllegalStateException("Missing vanilla texture "+name);
+        try(var stream=jar.getInputStream(entry)){return ImageIO.read(stream);}
+    }
     static BufferedImage ore(String n,int c,boolean deep){
-        var b=noise(deep?0x41444a:0x777777,n+(deep?"deep":"stone"));
+        var b=image();var base=deep?vanillaDeep:vanillaStone;
+        for(int x=0;x<16;x++)for(int y=0;y<16;y++)b.setRGB(x,y,base.getRGB(x,y));
         int[][] veins={{3,3},{10,2},{6,8},{13,11},{2,12},{10,6}};
+        var rng=new Random(n.hashCode()+(deep?73:0));
         for(int[] p:veins){
-            int x=p[0],y=p[1];rect(b,x,y,3,2,shade(c,-40));rect(b,x+1,y-1,2,2,c);
-            px(b,x+1,y-1,shade(c,42));px(b,x+2,y,shade(c,15));
+            int x=p[0],y=p[1];int[][] shape={{0,0},{1,0},{1,-1},{2,0}};
+            for(int i=0;i<shape.length;i++){
+                int xx=x+shape[i][0],yy=y+shape[i][1],bg=base.getRGB(xx,yy);
+                int tone=shade(c,i==2?10:i==0?-35:-12);
+                int mix=deep?46:57;
+                int r=(((bg>>16)&255)*(100-mix)+((tone>>16)&255)*mix)/100;
+                int g=(((bg>>8)&255)*(100-mix)+((tone>>8)&255)*mix)/100;
+                int bl=((bg&255)*(100-mix)+(tone&255)*mix)/100;
+                px(b,xx,yy,(r<<16)|(g<<8)|bl);
+            }
         }return b;
     }
     static BufferedImage ingot(int c){
@@ -78,22 +95,45 @@ class TextureGenerator {
         if(!n.equals("ore_crusher")){rect(b,7,2,2,8,shade(c,30));rect(b,5,3,6,2,shade(c,30));}
         return b;
     }
-    static BufferedImage explosive(int c,boolean lit,boolean top,boolean small){
-        var b=noise(c,"explosive"+c+top+small);
-        rect(b,0,0,16,2,shade(c,-46));rect(b,0,14,16,2,shade(c,-46));
+    static BufferedImage explosive(int c,boolean lit,boolean top,int type){
+        var b=panel(type<3?0x484c50:shade(c,-25));
+        int accent=lit?0xffdd66:c;
         if(top){
-            rect(b,3,3,10,10,shade(c,25));rect(b,6,6,4,4,0x31343a);
-            rect(b,7,5,2,4,lit?0xffffa1:0x9b7750);
+            rect(b,3,3,10,10,shade(c,-35));rect(b,4,4,8,8,c);
+            rect(b,5,5,6,6,0x282e34);rect(b,6,6,4,4,accent);
+            for(int i=0;i<=type%3;i++)px(b,3+i*2,12,0xe4ded2);
+        }else if(type==0){
+            rect(b,2,3,12,10,c);for(int x=2;x<14;x+=4)for(int y=3;y<6;y++)px(b,x+y-3,y,0x292c2d);
+            rect(b,3,8,10,4,0xe9d2a3);rect(b,5,9,6,2,0x343238);
+        }else if(type==1){
+            rect(b,2,2,12,12,c);rect(b,3,4,10,8,shade(c,-42));
+            rect(b,2,3,12,2,0x9ca5ab);rect(b,2,11,12,2,0x9ca5ab);
+            rect(b,5,6,6,4,0x272c31);rect(b,6,7,4,2,accent);
+        }else if(type==2){
+            rect(b,2,2,12,12,0x282e38);rect(b,3,4,10,8,c);
+            for(int y=5;y<12;y+=3){rect(b,4,y,8,1,shade(c,60));px(b,5,y+1,0x191d25);}
+            rect(b,1,2,2,12,0x6a747d);rect(b,13,2,2,12,0x6a747d);
         }else{
-            for(int x=2;x<16;x+=4)rect(b,x,2,1,12,shade(c,-30));
-            rect(b,0,6,16,4,0xd4cbb4);rect(b,2,7,12,2,0x383531);
-            rect(b,6,6,4,4,lit?0xffdc64:0x53453b);
+            rect(b,3,1,10,14,c);rect(b,3,2,2,12,shade(c,30));rect(b,11,2,2,12,shade(c,-35));
+            rect(b,2,4,12,2,0x42494d);rect(b,2,11,12,2,0x42494d);
+            rect(b,5,6,6,4,0xd9d3bd);
+            for(int i=0;i<=type-3;i++)rect(b,6+i*2,7,1,2,0x353b41);
         }
-        if(lit){rect(b,0,0,16,1,0xffd77b);rect(b,0,15,16,1,0xffd77b);}
+        rect(b,11,2,2,2,accent);if(lit){px(b,10,2,0xfffaad);px(b,12,3,0xffa43e);}
+        return b;
+    }
+    static BufferedImage blueprint(int type){
+        var b=image();rect(b,2,1,12,14,0x263e57);rect(b,3,2,10,12,0x487aa4);
+        for(int x=4;x<13;x+=3)rect(b,x,3,1,10,0x568cb2);
+        for(int y=4;y<13;y+=3)rect(b,4,y,8,1,0x568cb2);
+        rect(b,5,5,6,6,0xd6e8ed);rect(b,6,6,4,4,0x487aa4);
+        rect(b,7,3,2,3,0xd6e8ed);rect(b,7,10,2,3,0xd6e8ed);
+        for(int i=0;i<=type;i++)px(b,4+i*2,13,0xffd17a);
         return b;
     }
     public static void main(String[] args)throws Exception{
         root=Path.of(args[0],"assets","deep_engineering","textures");
+        try(var jar=new ZipFile(args[1])){vanillaStone=vanilla(jar,"stone");vanillaDeep=vanilla(jar,"deepslate");}
         for(int i=0;i<METALS.length;i++){
             String n=METALS[i];int c=COLORS[i];
             save(ore(n,c,false),"block/"+n+"_ore");save(ore(n,c,true),"block/deepslate_"+n+"_ore");
@@ -113,8 +153,10 @@ class TextureGenerator {
         int[] colors={0xd88637,0x9d4248,0x494678,0xe2be46,0x49a08d,0x5474bd};
         for(int i=0;i<charges.length;i++)for(boolean lit:new boolean[]{false,true}){
             String name=charges[i]+(lit?"_on":"");
-            save(explosive(colors[i],lit,false,i>=3),"block/"+name+"_side");
-            save(explosive(colors[i],lit,true,i>=3),"block/"+name+"_top");
+            save(explosive(colors[i],lit,false,i),"block/"+name+"_side");
+            save(explosive(colors[i],lit,true,i),"block/"+name+"_top");
         }
+        String[] plans={"basic_drill_blueprint","advanced_drill_blueprint","crusher_blueprint","shaft_blueprint"};
+        for(int i=0;i<plans.length;i++)save(blueprint(i),"item/"+plans[i]);
     }
 }

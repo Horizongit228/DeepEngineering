@@ -53,5 +53,11 @@
   "block.deep_engineering.deep_tnt": "Deep TNT",
   "block.deep_engineering.light_charge": "Light Charge",
   "block.deep_engineering.mining_charge": "Mining Charge",
-  "block.deep_engineering.deep_charge": "Deep Charge"
+  "block.deep_engineering.deep_charge": "Deep Charge",
+  "item.deep_engineering.basic_drill_blueprint": "Coal Drill Blueprint",
+  "item.deep_engineering.advanced_drill_blueprint": "Advanced Drill Blueprint",
+  "item.deep_engineering.crusher_blueprint": "Crusher Line Blueprint",
+  "item.deep_engineering.shaft_blueprint": "Shaft Station Blueprint",
+  "blueprint.deep_engineering.blocked": "Cannot build: clear the area and check permissions.",
+  "blueprint.deep_engineering.built": "Industrial station assembled."
 }
