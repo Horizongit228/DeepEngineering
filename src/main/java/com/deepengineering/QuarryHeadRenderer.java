@@ -19,7 +19,7 @@ public final class QuarryHeadRenderer implements BlockEntityRenderer<IndustryEnt
     }
     @Override public void render(IndustryEntity e,float delta,MatrixStack matrices,VertexConsumerProvider consumers,int light,int overlay){
         BlockPos target=e.visualHead();
-        if(!e.isQuarry()||target==null||e.getWorld()==null)return;
+        if(!e.isQuarry()||target==null||e.getWorld()==null||!e.getWorld().isChunkLoaded(target))return;
         BlockPos prior=e.previousVisualHead(),origin=e.getPos();
         double alpha=Math.max(0,Math.min(1,(e.getWorld().getTime()+delta-e.visualChanged())/4.0));
         if(prior==null||prior.getSquaredDistance(target)>256){prior=target;alpha=1;}

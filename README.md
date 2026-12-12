@@ -54,3 +54,6 @@ GitHub Actions compiles the mod, uploads the remapped JAR, and runs seventeen se
 - Worldgen uses a surface height placement before biome selection. Server-side carving uses the runtime heightmap when invoked manually.
 
 The GameTests additionally carve six seeded synthetic terrain profiles and verify head coordinates. CI starts a real client under Xvfb/Mesa and checks baked block-state models after the title screen resource reload. This is a startup/model smoke check, not a human visual inspection of a live quarry or a multi-world natural-generation benchmark.
+
+## 0.4.2 — Client startup hotfix
+The client smoke test accepts first-run accessibility and onboarding screens after resources finish loading, rather than waiting only for TitleScreen. CI uses a null OpenAL backend and installs the Linux narrator library. Rendering skips quarry heads outside loaded client chunks. No registry IDs or saved data formats changed.

@@ -1,6 +1,5 @@
 package com.deepengineering;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
@@ -9,9 +8,14 @@ import net.minecraft.util.math.Direction;
 // Opt-in CI smoke check after the real client finishes loading its resource packs.
 final class ClientSmoke {
     private static boolean done;
+    private static int readyTicks;
     static void install(){
         ClientTickEvents.END_CLIENT_TICK.register(client->{
-            if(done||!(client.currentScreen instanceof TitleScreen)||client.getOverlay()!=null)return;
+            if(done)return;
+            // First launch may show the accessibility or onboarding screen instead of the title screen.
+            if(client.getOverlay()!=null||client.currentScreen==null){readyTicks=0;return;}
+            if(++readyTicks<20)return;
+            System.out.println("DE_CLIENT_SMOKE_CHECK: "+client.currentScreen.getClass().getName());
             done=true;
             var missing=client.getBakedModelManager().getMissingModel();
             int count=0;
