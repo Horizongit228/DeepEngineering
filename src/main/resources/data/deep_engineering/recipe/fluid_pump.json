@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "PCP",
+    "IBI"
+  ],
+  "key": {
+    "I": {
+      "item": "deep_engineering:lead_ingot"
+    },
+    "G": {
+      "item": "deep_engineering:mechanical_gear"
+    },
+    "P": {
+      "item": "deep_engineering:fluid_pipe"
+    },
+    "C": {
+      "item": "deep_engineering:machine_casing"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:fluid_pump",
+    "count": 1
+  }
+}

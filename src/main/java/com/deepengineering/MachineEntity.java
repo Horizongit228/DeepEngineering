@@ -29,7 +29,7 @@ import net.minecraft.world.World;
 
 public final class MachineEntity extends BlockEntity implements SidedInventory, NamedScreenHandlerFactory {
     private final DefaultedList<ItemStack> inventory = DefaultedList.ofSize(27, ItemStack.EMPTY);
-    private int depth = 1, fuel = 0, progress = 0;
+    private int depth = 1, fuel = 0, progress = 0, energy = 0;
     private String reason = "idle";
     private BlockState lastTarget;
     private Item lastInput;
@@ -56,7 +56,7 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
 
     private void work(ServerWorld world, BlockPos pos, BlockState state) {
         if (world.isReceivingRedstonePower(pos)) { pause(world, state, "redstone"); return; }
-        if (!shaft() && fuel + fuelValue(inventory.get(0)) < cost()) { pause(world, state, "fuel"); return; }
+        if (!shaft() && !hasPower()) { pause(world, state, "fuel"); return; }
         if (crusher()) { crush(world, state); return; }
         if (shaft()) { sinkShaft(world, state); return; }
 
@@ -131,7 +131,7 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
             setActive(world, state, true, "working");
             return;
         }
-        if (fuel + fuelValue(inventory.get(0)) < cost()) { pause(world, state, "fuel"); return; }
+        if (!hasPower()) { pause(world, state, "fuel"); return; }
         BlockState rock = world.getBlockState(target);
         if (!target.equals(lastShaftTarget) || lastTarget != rock) {
             lastShaftTarget = target; lastTarget = rock; progress = 0;
@@ -177,7 +177,14 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
             world.setBlockState(pos, state.with(MachineBlock.ACTIVE, active), Block.NOTIFY_LISTENERS);
         }
     }
+    public int receiveEnergy(int amount) {
+        int accepted = Math.min(Math.max(0, amount), 16000 - energy);
+        if (accepted > 0) { energy += accepted; markDirty(); }
+        return accepted;
+    }
+    private boolean hasPower() { return energy >= cost()*20 || fuel + fuelValue(inventory.get(0)) >= cost(); }
     private void consumeFuel() {
+        if (energy >= cost()*20) { energy -= cost()*20; return; }
         if (fuel < cost()) {
             ItemStack stack = inventory.get(0);
             fuel += fuelValue(stack);
@@ -217,14 +224,14 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
     @Override protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         Inventories.writeNbt(nbt, inventory, registries);
-        nbt.putInt("Depth", depth); nbt.putInt("Fuel", fuel);
+        nbt.putInt("Depth", depth); nbt.putInt("Fuel", fuel); nbt.putInt("Energy", energy);
     }
     @Override protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         inventory.clear();
         Inventories.readNbt(nbt, inventory, registries);
         depth = Math.max(1, Math.min(4096, nbt.getInt("Depth")));
-        fuel = Math.max(0, Math.min(80, nbt.getInt("Fuel")));
+        fuel = Math.max(0, Math.min(80, nbt.getInt("Fuel"))); energy = Math.max(0, Math.min(16000, nbt.getInt("Energy")));
         progress = 0; lastTarget = null; lastInput = null; lastShaftTarget = null;
     }
     @Override public int size() { return inventory.size(); }
@@ -269,6 +276,6 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
     }
     public Text status() {
         return Text.translatable("status.deep_engineering.summary", Text.translatable("status.deep_engineering."+reason),
-            fuel, progress, cycle(), crusher() ? 0 : depth);
+            fuel, progress, cycle(), crusher() ? 0 : depth, energy);
     }
 }

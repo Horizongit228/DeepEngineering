@@ -3,7 +3,7 @@
   "id": "deep_engineering",
   "version": "${version}",
   "name": "Deep Engineering",
-  "description": "Finite-resource industrial mining, metal processing and fuel-powered machines.",
+  "description": "Industrial mining, polygon quarries, bulk storage and item, fluid and energy networks.",
   "authors": [
     "Deep Engineering contributors"
   ],
@@ -14,6 +14,9 @@
     ],
     "fabric-gametest": [
       "com.deepengineering.MachineTests"
+    ],
+    "client": [
+      "com.deepengineering.DeepEngineeringClient"
     ]
   },
   "depends": {

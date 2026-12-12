@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "deep_engineering:block/fluid_tank",
+      "y": 0,
+      "x": 0
+    },
+    "facing=north,lit=true": {
+      "model": "deep_engineering:block/fluid_tank_on",
+      "y": 0,
+      "x": 0
+    },
+    "facing=east,lit=false": {
+      "model": "deep_engineering:block/fluid_tank",
+      "y": 90,
+      "x": 0
+    },
+    "facing=east,lit=true": {
+      "model": "deep_engineering:block/fluid_tank_on",
+      "y": 90,
+      "x": 0
+    },
+    "facing=south,lit=false": {
+      "model": "deep_engineering:block/fluid_tank",
+      "y": 180,
+      "x": 0
+    },
+    "facing=south,lit=true": {
+      "model": "deep_engineering:block/fluid_tank_on",
+      "y": 180,
+      "x": 0
+    },
+    "facing=west,lit=false": {
+      "model": "deep_engineering:block/fluid_tank",
+      "y": 270,
+      "x": 0
+    },
+    "facing=west,lit=true": {
+      "model": "deep_engineering:block/fluid_tank_on",
+      "y": 270,
+      "x": 0
+    },
+    "facing=up,lit=false": {
+      "model": "deep_engineering:block/fluid_tank",
+      "y": 0,
+      "x": 270
+    },
+    "facing=up,lit=true": {
+      "model": "deep_engineering:block/fluid_tank_on",
+      "y": 0,
+      "x": 270
+    },
+    "facing=down,lit=false": {
+      "model": "deep_engineering:block/fluid_tank",
+      "y": 0,
+      "x": 90
+    },
+    "facing=down,lit=true": {
+      "model": "deep_engineering:block/fluid_tank_on",
+      "y": 0,
+      "x": 90
+    }
+  }
+}

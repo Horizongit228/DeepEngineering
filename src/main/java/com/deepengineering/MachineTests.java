@@ -233,4 +233,41 @@ public final class MachineTests implements FabricGameTest {
         c.assertTrue(QuarryArea.create(new int[]{0,0,512,512},512)==null,"Accepted oversized area");
         c.assertTrue(TerracedQuarryFeature.depthAt(0,0,13,false)>TerracedQuarryFeature.depthAt(13,0,13,false),"No stepped excavation");c.complete();
     }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 180)
+    public void powerPipeRunsDrillWithoutLocalFuel(TestContext c){
+        BlockPos p=new BlockPos(1,3,3), drill=p.east(3), target=drill.north().down();
+        c.setBlockState(p,DeepEngineering.COAL_GENERATOR);
+        c.setBlockState(p.east(),DeepEngineering.POWER_PIPE);
+        c.setBlockState(p.east(2),DeepEngineering.POWER_PIPE);
+        c.setBlockState(drill,DeepEngineering.BASIC_DRILL.getDefaultState().with(MachineBlock.FACING,Direction.NORTH));
+        c.setBlockState(target,Blocks.STONE);c.setBlockState(target.down(),Blocks.BEDROCK);
+        ((UtilityEntity)c.getBlockEntity(p)).setStack(0,new ItemStack(Items.COAL));
+        c.waitAndRun(150,()->{
+            MachineEntity machine=(MachineEntity)c.getBlockEntity(drill);
+            c.assertTrue(c.getBlockState(target).isAir(),"Powered drill did not excavate");
+            c.assertTrue(machine.getStack(0).isEmpty()&&machine.getStack(1).isOf(Items.COBBLESTONE),"Energy network did not power drill");
+            c.complete();
+        });
+    }
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 100)
+    public void pumpTransfersWaterThroughFluidNetwork(TestContext c){
+        BlockPos p=new BlockPos(2,3,3), source=p.west(), dest=p.east(2);
+        c.setBlockState(p,DeepEngineering.FLUID_PUMP.getDefaultState().with(UtilityBlock.FACING,Direction.WEST));
+        c.setBlockState(source,Blocks.WATER);
+        c.setBlockState(source.down(),Blocks.STONE);
+        c.setBlockState(source.west(),Blocks.STONE);
+        c.setBlockState(source.north(),Blocks.STONE);
+        c.setBlockState(source.south(),Blocks.STONE);
+        c.setBlockState(p.east(),DeepEngineering.FLUID_PIPE);
+        c.setBlockState(dest,DeepEngineering.FLUID_TANK);
+        ((UtilityEntity)c.getBlockEntity(p)).setStack(0,new ItemStack(Items.COAL));
+        c.waitAndRun(70,()->{
+            UtilityEntity tank=(UtilityEntity)c.getBlockEntity(dest);
+            c.assertTrue(tank.fluidType()==1&&tank.drainBucket(),"No water delivered");
+            c.assertTrue(tank.fluidType()==0&&!tank.drainBucket(),"Duplicated water");
+            c.assertTrue(!c.getBlockState(source).isOf(Blocks.WATER),"Water source not removed");
+            c.complete();
+        });
+    }
 }

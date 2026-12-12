@@ -31,7 +31,9 @@ public final class DeepEngineering implements ModInitializer {
     public static IndustrialTntBlock QUARRY_TNT, HEAVY_TNT, DEEP_TNT, LIGHT_CHARGE, MINING_CHARGE, DEEP_CHARGE;
     public static BlockEntityType<MachineEntity> MACHINE_TYPE;
     public static IndustryBlock MINI_QUARRY, INDUSTRIAL_QUARRY, MEGA_QUARRY, QUARRY_DEPOT, INDUSTRIAL_SILO;
-    public static PipeBlock ITEM_PIPE, EXTRACTION_PIPE, EXPRESS_PIPE;
+    public static PipeBlock ITEM_PIPE, EXTRACTION_PIPE, EXPRESS_PIPE, FLUID_PIPE, POWER_PIPE;
+    public static UtilityBlock COAL_GENERATOR, FLUID_PUMP, FLUID_TANK;
+    public static BlockEntityType<UtilityEntity> UTILITY_TYPE;
     public static Block QUARRY_MARKER;
     public static BlockEntityType<IndustryEntity> INDUSTRY_TYPE;
     public static BlockEntityType<PipeEntity> PIPE_TYPE;
@@ -95,8 +97,15 @@ public final class DeepEngineering implements ModInitializer {
         ITEM_PIPE = block("item_pipe", pipe());
         EXTRACTION_PIPE = block("extraction_pipe", pipe());
         EXPRESS_PIPE = block("express_pipe", pipe());
+        FLUID_PIPE = block("fluid_pipe", pipe());
+        POWER_PIPE = block("power_pipe", pipe());
         PIPE_TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("pipe"),
-            BlockEntityType.Builder.create(PipeEntity::new, ITEM_PIPE, EXTRACTION_PIPE, EXPRESS_PIPE).build(null));
+            BlockEntityType.Builder.create(PipeEntity::new, ITEM_PIPE, EXTRACTION_PIPE, EXPRESS_PIPE, FLUID_PIPE, POWER_PIPE).build(null));
+        COAL_GENERATOR = block("coal_generator", utility());
+        FLUID_PUMP = block("fluid_pump", utility());
+        FLUID_TANK = block("fluid_tank", utility());
+        UTILITY_TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("utility"),
+            BlockEntityType.Builder.create(UtilityEntity::new, COAL_GENERATOR, FLUID_PUMP, FLUID_TANK).build(null));
         QUARRY_MARKER = block("quarry_marker", new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(s -> 8)));
         ITEMS.put("survey_tool", Registry.register(Registries.ITEM, id("survey_tool"), new SurveyItem(new Item.Settings().maxCount(1))));
         Registry.register(Registries.FEATURE, id("terraced_quarry"), new TerracedQuarryFeature());
@@ -114,6 +123,10 @@ public final class DeepEngineering implements ModInitializer {
     private static IndustryBlock industry() {
         return new IndustryBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(5.0f, 10.0f)
             .luminance(s -> s.get(IndustryBlock.ACTIVE) ? 5 : 0));
+    }
+    private static UtilityBlock utility() {
+        return new UtilityBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(4.0f,8.0f)
+            .luminance(s -> s.get(UtilityBlock.ACTIVE) ? 5 : 0));
     }
     private static PipeBlock pipe() {
         return new PipeBlock(AbstractBlock.Settings.copy(Blocks.GLASS).strength(1.5f).nonOpaque());

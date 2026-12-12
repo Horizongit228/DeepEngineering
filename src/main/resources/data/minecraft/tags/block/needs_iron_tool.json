@@ -24,6 +24,11 @@
     "deep_engineering:quarry_marker",
     "deep_engineering:item_pipe",
     "deep_engineering:extraction_pipe",
-    "deep_engineering:express_pipe"
+    "deep_engineering:express_pipe",
+    "deep_engineering:coal_generator",
+    "deep_engineering:fluid_pump",
+    "deep_engineering:fluid_tank",
+    "deep_engineering:fluid_pipe",
+    "deep_engineering:power_pipe"
   ]
 }

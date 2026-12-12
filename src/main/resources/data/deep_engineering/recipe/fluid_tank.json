@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LGL",
+    "GCG",
+    "LGL"
+  ],
+  "key": {
+    "L": {
+      "item": "deep_engineering:lead_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "deep_engineering:machine_casing"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:fluid_tank",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LGL"
+  ],
+  "key": {
+    "L": {
+      "item": "deep_engineering:lead_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:fluid_pipe",
+    "count": 8
+  }
+}

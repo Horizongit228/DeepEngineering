@@ -30,7 +30,7 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
     private final DefaultedList<ItemStack> inventory;
     private final boolean quarry;
     private final int tier;
-    private int page,top,bottom,fuel,skipped;
+    private int page,top,bottom,fuel,skipped,energy;
     private long cursor;
     private QuarryArea area;
     private String reason="unconfigured";
@@ -54,7 +54,8 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
     }
     private long total(){return area==null?0:(long)area.width()*area.length()*(top-bottom+1);}
     private static int fuelValue(ItemStack s){return s.isOf(Items.COAL)||s.isOf(Items.CHARCOAL)?8:s.isOf(Items.COAL_BLOCK)?80:0;}
-    private void consume(){if(fuel==0){ItemStack s=inventory.get(0);fuel=fuelValue(s);s.decrement(1);}fuel--;}
+    public int receiveEnergy(int amount){if(!quarry)return 0;int accepted=Math.min(Math.max(0,amount),16000-energy);if(accepted>0){energy+=accepted;markDirty();}return accepted;}
+    private void consume(){if(energy>=20){energy-=20;return;}if(fuel==0){ItemStack s=inventory.get(0);fuel=fuelValue(s);s.decrement(1);}fuel--;}
     public static void tick(World w,BlockPos p,BlockState s,IndustryEntity e){if(w instanceof ServerWorld server)e.work(server,s);}
     private void work(ServerWorld w,BlockState s){
         if(!quarry)return;
@@ -76,7 +77,7 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
             ItemStack tool=new ItemStack(rock.isIn(BlockTags.PICKAXE_MINEABLE)?(tier==1?Items.IRON_PICKAXE:Items.DIAMOND_PICKAXE):
                 rock.isIn(BlockTags.SHOVEL_MINEABLE)?Items.DIAMOND_SHOVEL:rock.isIn(BlockTags.AXE_MINEABLE)?Items.DIAMOND_AXE:Items.AIR);
             if(tool.isEmpty()||(rock.isToolRequired()&&!tool.isSuitableFor(rock))){cursor++;skipped++;continue;}
-            if(fuel+fuelValue(inventory.get(0))==0){active(w,s,false,"fuel");markDirty();return;}
+            if(energy<20&&fuel+fuelValue(inventory.get(0))==0){active(w,s,false,"fuel");markDirty();return;}
             List<ItemStack> drops=Block.getDroppedStacks(rock,w,target,null,null,tool);
             DefaultedList<ItemStack> next=DefaultedList.ofSize(size(),ItemStack.EMPTY);
             for(int i=1;i<size();i++)next.set(i,inventory.get(i).copy());
@@ -111,7 +112,7 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
             NbtCompound tag=new NbtCompound();Inventories.writeNbt(tag,part,r);n.put("Page"+p,tag);
         }
         n.putInt("Page",page);n.putInt("Top",top);n.putInt("Bottom",bottom);n.putLong("Cursor",cursor);
-        n.putInt("Fuel",fuel);n.putInt("Skipped",skipped);if(area!=null)n.putIntArray("Vertices",area.vertices());
+        n.putInt("Energy",energy);n.putInt("Fuel",fuel);n.putInt("Skipped",skipped);if(area!=null)n.putIntArray("Vertices",area.vertices());
     }
     @Override protected void readNbt(NbtCompound n,RegistryWrapper.WrapperLookup r){
         super.readNbt(n,r);inventory.clear();
@@ -121,14 +122,14 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
             for(int i=0;i<54;i++)inventory.set(p*54+i,part.get(i));
         }
         page=Math.max(0,Math.min(size()/54-1,n.getInt("Page")));top=n.getInt("Top");bottom=n.getInt("Bottom");
-        fuel=Math.max(0,Math.min(80,n.getInt("Fuel")));skipped=Math.max(0,n.getInt("Skipped"));
+        energy=Math.max(0,Math.min(16000,n.getInt("Energy")));fuel=Math.max(0,Math.min(80,n.getInt("Fuel")));skipped=Math.max(0,n.getInt("Skipped"));
         area=quarry&&top>=bottom&&(long)top-bottom<=4096?QuarryArea.create(n.getIntArray("Vertices"),limit()):null;
         cursor=Math.max(0,Math.min(total(),n.getLong("Cursor")));
     }
     public void nextPage(){if(!quarry){page=(page+1)%(size()/54);markDirty();}}
     public Text status(){
         if(!quarry)return Text.translatable("storage.deep_engineering.page",page+1,size()/54,inventory.stream().mapToLong(ItemStack::getCount).sum());
-        return Text.translatable("quarry.deep_engineering.status",Text.translatable("quarry.deep_engineering."+reason),area==null?0:area.width(),area==null?0:area.length(),cursor,total(),skipped);
+        return Text.translatable("quarry.deep_engineering.status",Text.translatable("quarry.deep_engineering."+reason),area==null?0:area.width(),area==null?0:area.length(),cursor,total(),skipped,energy);
     }
     @Override public int size(){return inventory.size();}
     @Override public boolean isEmpty(){return inventory.stream().allMatch(ItemStack::isEmpty);}
@@ -139,9 +140,9 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
     @Override public boolean canPlayerUse(PlayerEntity p){return world!=null&&world.getBlockEntity(pos)==this&&p.squaredDistanceTo(pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5)<=64;}
     @Override public void clear(){inventory.clear();markDirty();}
     @Override public boolean isValid(int i,ItemStack s){return !quarry||i==0&&fuelValue(s)>0;}
-    @Override public int[] getAvailableSlots(Direction side){return quarry?(side==Direction.DOWN?IntStream.range(1,size()).toArray():new int[]{0}):IntStream.range(0,size()).toArray();}
+    @Override public int[] getAvailableSlots(Direction side){return quarry?(side==Direction.UP?new int[]{0}:side==Direction.DOWN?IntStream.range(1,size()).toArray():IntStream.range(0,size()).toArray()):IntStream.range(0,size()).toArray();}
     @Override public boolean canInsert(int i,ItemStack s,Direction side){return isValid(i,s)&&(!quarry||side!=Direction.DOWN);}
-    @Override public boolean canExtract(int i,ItemStack s,Direction side){return !quarry||i>0&&side==Direction.DOWN;}
+    @Override public boolean canExtract(int i,ItemStack s,Direction side){return !quarry||i>0&&side!=Direction.UP;}
     @Override public Text getDisplayName(){return quarry?Text.translatable("container.deep_engineering.quarry"):Text.translatable("container.deep_engineering.storage",page+1,size()/54);}
     @Override public ScreenHandler createMenu(int sync,PlayerInventory player,PlayerEntity p){
         final int offset=page*54;

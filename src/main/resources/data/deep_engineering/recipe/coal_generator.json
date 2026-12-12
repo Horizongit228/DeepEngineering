@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GIG",
+    "FCF",
+    "BRB"
+  ],
+  "key": {
+    "G": {
+      "item": "deep_engineering:mechanical_gear"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "C": {
+      "item": "deep_engineering:machine_casing"
+    },
+    "B": {
+      "item": "deep_engineering:bronze_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:coal_generator",
+    "count": 1
+  }
+}

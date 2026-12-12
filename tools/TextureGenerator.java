@@ -164,7 +164,7 @@ class TextureGenerator {
             String name=industrial[i];int c=industrialColors[i];var b=panel(i>=6?0x36464c:0x505960);
             if(i>=6){
                 rect(b,2,2,12,12,0x57727a);
-                for(int x=3;x<13;x++)for(int y=3;y<13;y++)b.setRGB(x,y,((x+y)%5==0)?0xff8aaab1:0xff405d66);
+                for(int x=3;x<13;x++)for(int y=3;y<13;y++)b.setRGB(x,y,((x+y)%5==0)?0xff8aaab1:0x70405d66);
                 rect(b,1,1,2,14,c);rect(b,13,1,2,14,c);rect(b,1,1,14,2,c);rect(b,1,13,14,2,c);
                 px(b,4,4,0xd0e7e8);save(b,"block/"+name);continue;
             }
@@ -179,5 +179,21 @@ class TextureGenerator {
             if(i<=2){px(b,12,2,0x65ef83);px(b,13,2,0x65ef83);save(b,"block/"+name+"_on");}
         }
         var survey=blueprint(2);rect(survey,3,3,10,2,0xd9c071);rect(survey,7,4,2,8,0xe8eddf);save(survey,"item/survey_tool");
+        String[] utility={"fluid_pipe","power_pipe","coal_generator","fluid_pump","fluid_tank"};
+        int[] uc={0x4ab3c4,0xe6b33d,0xc68048,0x459fa7,0x47768b};
+        for(int i=0;i<utility.length;i++){
+            String name=utility[i];int c=uc[i];var b=panel(0x46525b);
+            if(i<2){
+                for(int x=2;x<14;x++)for(int y=2;y<14;y++)b.setRGB(x,y,0x70000000|shade(c,-35));
+                rect(b,1,1,2,14,c);rect(b,13,1,2,14,c);rect(b,1,1,14,2,c);rect(b,1,13,14,2,c);
+                if(i==1){rect(b,7,3,2,10,0xffd679);rect(b,5,7,6,2,0xffd679);}
+                save(b,"block/"+name);continue;
+            }
+            rect(b,2,2,12,12,shade(c,-32));rect(b,3,3,10,10,c);
+            if(i==2){rect(b,4,5,8,7,0x333237);for(int x=5;x<12;x+=2)rect(b,x,6,1,5,0xd18c45);}
+            if(i==3){rect(b,4,4,8,8,0x2d4752);rect(b,6,3,4,10,0x9ac4cb);rect(b,3,6,10,4,0x9ac4cb);}
+            if(i==4){rect(b,5,3,6,10,0x263e4d);rect(b,6,7,4,5,0x58a8bf);rect(b,2,3,2,10,0xa0b1b8);rect(b,12,3,2,10,0xa0b1b8);}
+            save(b,"block/"+name);px(b,12,2,0x72ef8b);px(b,13,2,0x72ef8b);save(b,"block/"+name+"_on");
+        }
     }
 }
