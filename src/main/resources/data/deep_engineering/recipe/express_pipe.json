@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    " G "
+  ],
+  "key": {
+    "S": {
+      "item": "deep_engineering:silver_ingot"
+    },
+    "P": {
+      "item": "deep_engineering:extraction_pipe"
+    },
+    "G": {
+      "item": "deep_engineering:mechanical_gear"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:express_pipe",
+    "count": 2
+  }
+}

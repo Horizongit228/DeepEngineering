@@ -30,6 +30,11 @@ public final class DeepEngineering implements ModInitializer {
     public static MachineBlock BASIC_DRILL, ADVANCED_DRILL, CRUSHER, SHAFT_SINKER;
     public static IndustrialTntBlock QUARRY_TNT, HEAVY_TNT, DEEP_TNT, LIGHT_CHARGE, MINING_CHARGE, DEEP_CHARGE;
     public static BlockEntityType<MachineEntity> MACHINE_TYPE;
+    public static IndustryBlock MINI_QUARRY, INDUSTRIAL_QUARRY, MEGA_QUARRY, QUARRY_DEPOT, INDUSTRIAL_SILO;
+    public static PipeBlock ITEM_PIPE, EXTRACTION_PIPE, EXPRESS_PIPE;
+    public static Block QUARRY_MARKER;
+    public static BlockEntityType<IndustryEntity> INDUSTRY_TYPE;
+    public static BlockEntityType<PipeEntity> PIPE_TYPE;
 
     public static Identifier id(String path) { return Identifier.of(MOD_ID, path); }
 
@@ -80,10 +85,38 @@ public final class DeepEngineering implements ModInitializer {
         blueprint("advanced_drill_blueprint", ADVANCED_DRILL);
         blueprint("crusher_blueprint", CRUSHER);
         blueprint("shaft_blueprint", SHAFT_SINKER);
+        MINI_QUARRY = block("mini_quarry", industry());
+        INDUSTRIAL_QUARRY = block("industrial_quarry", industry());
+        MEGA_QUARRY = block("mega_quarry", industry());
+        QUARRY_DEPOT = block("quarry_depot", industry());
+        INDUSTRIAL_SILO = block("industrial_silo", industry());
+        INDUSTRY_TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("industry"),
+            BlockEntityType.Builder.create(IndustryEntity::new, MINI_QUARRY, INDUSTRIAL_QUARRY, MEGA_QUARRY, QUARRY_DEPOT, INDUSTRIAL_SILO).build(null));
+        ITEM_PIPE = block("item_pipe", pipe());
+        EXTRACTION_PIPE = block("extraction_pipe", pipe());
+        EXPRESS_PIPE = block("express_pipe", pipe());
+        PIPE_TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("pipe"),
+            BlockEntityType.Builder.create(PipeEntity::new, ITEM_PIPE, EXTRACTION_PIPE, EXPRESS_PIPE).build(null));
+        QUARRY_MARKER = block("quarry_marker", new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(s -> 8)));
+        ITEMS.put("survey_tool", Registry.register(Registries.ITEM, id("survey_tool"), new SurveyItem(new Item.Settings().maxCount(1))));
+        Registry.register(Registries.FEATURE, id("terraced_quarry"), new TerracedQuarryFeature());
+        BiomeModifications.addFeature(BiomeSelectors.includeByKey(net.minecraft.world.biome.BiomeKeys.PLAINS,
+            net.minecraft.world.biome.BiomeKeys.SUNFLOWER_PLAINS, net.minecraft.world.biome.BiomeKeys.MEADOW,
+            net.minecraft.world.biome.BiomeKeys.SAVANNA, net.minecraft.world.biome.BiomeKeys.STONY_PEAKS),
+            GenerationStep.Feature.LOCAL_MODIFICATIONS,
+            RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("terraced_quarry")));
         Registry.register(Registries.ITEM_GROUP, RegistryKey.of(RegistryKeys.ITEM_GROUP, id("engineering")),
             FabricItemGroup.builder().displayName(Text.translatable("itemGroup.deep_engineering.engineering"))
                 .icon(() -> new ItemStack(BASIC_DRILL))
                 .entries((context, entries) -> ITEMS.values().forEach(entries::add)).build());
+    }
+
+    private static IndustryBlock industry() {
+        return new IndustryBlock(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(5.0f, 10.0f)
+            .luminance(s -> s.get(IndustryBlock.ACTIVE) ? 5 : 0));
+    }
+    private static PipeBlock pipe() {
+        return new PipeBlock(AbstractBlock.Settings.copy(Blocks.GLASS).strength(1.5f).nonOpaque());
     }
 
     private static void blueprint(String name, MachineBlock machine) {

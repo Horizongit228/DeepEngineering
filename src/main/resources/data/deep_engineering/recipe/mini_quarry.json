@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GHG",
+    "ACA",
+    "GIG"
+  ],
+  "key": {
+    "G": {
+      "item": "deep_engineering:mechanical_gear"
+    },
+    "H": {
+      "item": "deep_engineering:hardened_drill_head"
+    },
+    "A": {
+      "item": "deep_engineering:advanced_drill"
+    },
+    "C": {
+      "item": "deep_engineering:machine_casing"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:mini_quarry",
+    "count": 1
+  }
+}

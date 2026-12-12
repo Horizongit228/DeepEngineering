@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "deep_engineering:block/industrial_silo"
+    },
+    "facing=north,lit=true": {
+      "model": "deep_engineering:block/industrial_silo"
+    },
+    "facing=east,lit=false": {
+      "model": "deep_engineering:block/industrial_silo"
+    },
+    "facing=east,lit=true": {
+      "model": "deep_engineering:block/industrial_silo"
+    },
+    "facing=south,lit=false": {
+      "model": "deep_engineering:block/industrial_silo"
+    },
+    "facing=south,lit=true": {
+      "model": "deep_engineering:block/industrial_silo"
+    },
+    "facing=west,lit=false": {
+      "model": "deep_engineering:block/industrial_silo"
+    },
+    "facing=west,lit=true": {
+      "model": "deep_engineering:block/industrial_silo"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WHW",
+    "ICI",
+    "WSW"
+  ],
+  "key": {
+    "W": {
+      "item": "deep_engineering:tungsten_block"
+    },
+    "H": {
+      "item": "deep_engineering:hardened_drill_head"
+    },
+    "I": {
+      "item": "deep_engineering:industrial_quarry"
+    },
+    "C": {
+      "item": "deep_engineering:machine_casing"
+    },
+    "S": {
+      "item": "deep_engineering:silver_block"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:mega_quarry",
+    "count": 1
+  }
+}

@@ -183,4 +183,54 @@ public final class MachineTests implements FabricGameTest {
             context.complete();
         });
     }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 100)
+    public void polygonQuarryHonorsConcaveBoundary(TestContext c){
+        BlockPos p=new BlockPos(1,3,1),origin=new BlockPos(3,3,3);
+        c.setBlockState(p,DeepEngineering.MEGA_QUARRY);
+        for(int x=0;x<3;x++)for(int z=0;z<3;z++)c.setBlockState(origin.add(x,0,z),Blocks.STONE);
+        BlockPos a=c.getAbsolutePos(origin);IndustryEntity q=(IndustryEntity)c.getBlockEntity(p);
+        int x=a.getX(),z=a.getZ(),y=a.getY();
+        c.assertTrue(q.configure(new int[]{x,z,x+2,z,x+2,z+1,x+1,z+1,x+1,z+2,x,z+2},y,y),"Polygon rejected");
+        q.setStack(0,new ItemStack(Items.COAL,2));
+        c.waitAndRun(60,()->{
+            c.assertTrue(c.getBlockState(origin).isAir(),"Inside block not mined");
+            c.assertTrue(c.getBlockState(origin.add(2,0,2)).isOf(Blocks.STONE),"Outside polygon was mined");
+            c.assertTrue(q.getStack(1).isOf(Items.COBBLESTONE)&&q.getStack(1).getCount()==8,"Wrong quarry output");
+            c.complete();
+        });
+    }
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 100)
+    public void pipeRoutesIntoLargeStorage(TestContext c){
+        BlockPos p=new BlockPos(1,3,3);
+        c.setBlockState(p,Blocks.CHEST);
+        c.setBlockState(p.east(),DeepEngineering.EXPRESS_PIPE.getDefaultState().with(PipeBlock.FACING,Direction.EAST));
+        c.setBlockState(p.east(2),DeepEngineering.ITEM_PIPE);
+        c.setBlockState(p.east(3),DeepEngineering.QUARRY_DEPOT);
+        var source=(net.minecraft.block.entity.ChestBlockEntity)c.getBlockEntity(p);
+        source.setStack(0,new ItemStack(Items.COBBLESTONE,32));
+        IndustryEntity depot=(IndustryEntity)c.getBlockEntity(p.east(3));
+        c.waitAndRun(70,()->{
+            c.assertTrue(depot.size()==216,"Wrong depot capacity");
+            c.assertTrue(depot.getStack(0).getCount()==32&&source.isEmpty(),"Pipe transfer failed or duplicated");
+            c.complete();
+        });
+    }
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 20)
+    public void siloPersistsHighSlots(TestContext c){
+        BlockPos p=new BlockPos(3,3,3);c.setBlockState(p,DeepEngineering.INDUSTRIAL_SILO);
+        IndustryEntity silo=(IndustryEntity)c.getBlockEntity(p);
+        c.assertTrue(silo.size()==864,"Wrong silo capacity");
+        silo.setStack(863,new ItemStack(Items.DIAMOND,17));
+        var n=new net.minecraft.nbt.NbtCompound();silo.writeNbt(n,c.getWorld().getRegistryManager());
+        IndustryEntity copy=new IndustryEntity(c.getAbsolutePos(p),DeepEngineering.INDUSTRIAL_SILO.getDefaultState());copy.readNbt(n,c.getWorld().getRegistryManager());
+        c.assertTrue(copy.getStack(863).isOf(Items.DIAMOND)&&copy.getStack(863).getCount()==17,"High inventory slot lost");
+        c.assertTrue(copy.getStack(95).isEmpty(),"Byte slot overflow");c.complete();
+    }
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 20)
+    public void quarryGeometryValidation(TestContext c){
+        c.assertTrue(QuarryArea.create(new int[]{0,0,4,4,0,4,4,0},32)==null,"Accepted intersecting polygon");
+        c.assertTrue(QuarryArea.create(new int[]{0,0,512,512},512)==null,"Accepted oversized area");
+        c.assertTrue(TerracedQuarryFeature.depthAt(0,0,13,false)>TerracedQuarryFeature.depthAt(13,0,13,false),"No stepped excavation");c.complete();
+    }
 }

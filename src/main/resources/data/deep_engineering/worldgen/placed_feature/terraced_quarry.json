@@ -1,0 +1,12 @@
+{
+  "feature": "deep_engineering:terraced_quarry",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 180
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

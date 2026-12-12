@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "PCP",
+    " B "
+  ],
+  "key": {
+    "S": {
+      "item": "deep_engineering:silver_ingot"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "B": {
+      "item": "deep_engineering:bronze_plate"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:survey_tool",
+    "count": 1
+  }
+}

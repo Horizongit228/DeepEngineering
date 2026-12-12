@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC"
+  ],
+  "key": {
+    "C": {
+      "item": "deep_engineering:bronze_plate"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:item_pipe",
+    "count": 8
+  }
+}

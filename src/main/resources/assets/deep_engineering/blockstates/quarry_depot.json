@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "deep_engineering:block/quarry_depot"
+    },
+    "facing=north,lit=true": {
+      "model": "deep_engineering:block/quarry_depot"
+    },
+    "facing=east,lit=false": {
+      "model": "deep_engineering:block/quarry_depot"
+    },
+    "facing=east,lit=true": {
+      "model": "deep_engineering:block/quarry_depot"
+    },
+    "facing=south,lit=false": {
+      "model": "deep_engineering:block/quarry_depot"
+    },
+    "facing=south,lit=true": {
+      "model": "deep_engineering:block/quarry_depot"
+    },
+    "facing=west,lit=false": {
+      "model": "deep_engineering:block/quarry_depot"
+    },
+    "facing=west,lit=true": {
+      "model": "deep_engineering:block/quarry_depot"
+    }
+  }
+}

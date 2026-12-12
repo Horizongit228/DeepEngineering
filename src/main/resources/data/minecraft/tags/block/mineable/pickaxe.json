@@ -17,6 +17,15 @@
     "deep_engineering:basic_drill",
     "deep_engineering:advanced_drill",
     "deep_engineering:ore_crusher",
-    "deep_engineering:shaft_sinker"
+    "deep_engineering:shaft_sinker",
+    "deep_engineering:mini_quarry",
+    "deep_engineering:industrial_quarry",
+    "deep_engineering:mega_quarry",
+    "deep_engineering:quarry_depot",
+    "deep_engineering:industrial_silo",
+    "deep_engineering:quarry_marker",
+    "deep_engineering:item_pipe",
+    "deep_engineering:extraction_pipe",
+    "deep_engineering:express_pipe"
   ]
 }
