@@ -64,6 +64,6 @@ public final class MachineBlock extends BlockWithEntity {
 
     @Override protected boolean hasComparatorOutput(BlockState state) { return true; }
     @Override protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-        return world.getBlockEntity(pos) instanceof MachineEntity machine ? ScreenHandler.calculateComparatorOutput(machine) : 0;
+        return world.getBlockEntity(pos) instanceof MachineEntity machine ? ScreenHandler.calculateComparatorOutput((net.minecraft.inventory.Inventory) machine) : 0;
     }
 }
