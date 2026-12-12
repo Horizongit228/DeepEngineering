@@ -1,4 +1,4 @@
-# Deep Engineering 0.1.0 — Fabric / Minecraft 1.21.1
+# Deep Engineering 0.2.0 — Fabric / Minecraft 1.21.1
 
 Industrial mining and metallurgy. Java 21, Fabric Loader 0.16.10+, Fabric API 0.115.6+1.21.1. Install the remapped JAR from Actions alongside Fabric API in both client and dedicated server mods folders.
 
@@ -16,8 +16,14 @@ Industrial mining and metallurgy. Java 21, Fabric Loader 0.16.10+, Fabric API 0.
 - Редстоун останавливает машину. Бур не создаёт руду из воздуха, пропускает пустоты, не ломает жидкости, блоки с BlockEntity, неподходящие для кирки и непробиваемые блоки. Глубина, остаток топлива и инвентарь сохраняются; незавершённый цикл после перезапуска начинается заново. Машины не загружают чанки принудительно.
 - Права приватов сторонних модов не интегрированы: используйте в доверенных мирах, пока не добавлена поддержка защиты территорий. Встроенный бур не начисляет опыт за добычу.
 
+## 0.2.0 — Shaft & Charges
+
+Шахтопроходческая машина: разместите контроллер на краю будущей шахты, лицом в сторону проходки. Центр шахты на два блока впереди; проходка 3×3 начинается ниже уровня контроллера. За цикл в 20 тиков добывается один блок, расход 2 единицы топлива. Слот 1 — уголь, слот 2 — обычные лестницы (необязательно), слоты 3–27 — выход. Лестница автоматически устанавливается на ближайшую стенку при наличии твёрдой опоры и запаса. Пустые слои пропускаются, перед работой проверяется весь текущий слой. Машина останавливается перед водой, лавой, контейнерами, зарядами, бедроком, незагруженными чанками и неподходящими блоками. Редстоун — пауза. Для безопасного спуска проверьте наличие лестниц и вход, не спускайтесь в работающую шахту.
+
+Шесть размещаемых игровых зарядов: карьерный TNT (мощность 3, таймер 3 с), тяжёлый TNT (5, 4 с), глубинный TNT (7, 5 с); лёгкая шашка (1.5, 2 с), шахтная шашка (2.5, 2.5 с), глубинная шашка (3.5, 3 с). Активация огнивом, огненным зарядом, горящей стрелой или редстоуном. При взрыве соседних зарядов запускается цепная реакция с сокращённым таймером. Заряды остаются на месте во время отсчёта и светятся; шашки имеют уменьшенную модель. Удаление активированного блока до взрыва обезвреживает его без возврата предмета. Реализовано только в игровой механике Minecraft, используются стандартные взрывы движка.
+
 ## Build / тестирование
 
-Install JDK 21 and Gradle 8.8. Run `gradle build` then use `build/libs/deep-engineering-0.1.0.jar` (not the sources JAR). Run `gradle runClient` to play in a development environment, `gradle runGameTest` to execute server tests. The build generates original pixel textures with the included Java generator.
+Install JDK 21 and Gradle 8.8. Run `gradle build` then use `build/libs/deep-engineering-0.2.0.jar` (not the sources JAR). Run `gradle runClient` to play in a development environment, `gradle runGameTest` to execute server tests. The build generates original pixel textures with the included Java generator.
 
-GitHub Actions compiles the mod, uploads the remapped JAR, and runs four server GameTests (real mining, crushing, fuel gating, advanced drill). The first green run is the verification gate. Manual client checks: place machines, inspect textures and GUI, craft survival recipes, generate new chunks, test hoppers and redstone, save/reload.
+GitHub Actions compiles the mod, uploads the remapped JAR, and runs eight server GameTests (real mining, crushing, fuel gating, advanced drill, shaft excavation and obstacle handling, charge fuse and redstone ignition). The first green run is the verification gate. Manual client checks: place machines, inspect textures and GUI, craft survival recipes, generate new chunks, test hoppers and redstone, save/reload.

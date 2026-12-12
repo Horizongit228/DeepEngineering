@@ -27,7 +27,8 @@ public final class DeepEngineering implements ModInitializer {
     public static final Map<String, Item> ITEMS = new LinkedHashMap<>();
     public static final Map<Item, Item> CRUSHING = new LinkedHashMap<>();
     public static final String[] METALS = {"tin", "lead", "silver", "tungsten"};
-    public static MachineBlock BASIC_DRILL, ADVANCED_DRILL, CRUSHER;
+    public static MachineBlock BASIC_DRILL, ADVANCED_DRILL, CRUSHER, SHAFT_SINKER;
+    public static IndustrialTntBlock QUARRY_TNT, HEAVY_TNT, DEEP_TNT, LIGHT_CHARGE, MINING_CHARGE, DEEP_CHARGE;
     public static BlockEntityType<MachineEntity> MACHINE_TYPE;
 
     public static Identifier id(String path) { return Identifier.of(MOD_ID, path); }
@@ -66,12 +67,25 @@ public final class DeepEngineering implements ModInitializer {
         BASIC_DRILL = block("basic_drill", machine());
         ADVANCED_DRILL = block("advanced_drill", machine());
         CRUSHER = block("ore_crusher", machine());
+        SHAFT_SINKER = block("shaft_sinker", machine());
+        QUARRY_TNT = explosive("quarry_tnt", 3.0f, 60, false);
+        HEAVY_TNT = explosive("heavy_tnt", 5.0f, 80, false);
+        DEEP_TNT = explosive("deep_tnt", 7.0f, 100, false);
+        LIGHT_CHARGE = explosive("light_charge", 1.5f, 40, true);
+        MINING_CHARGE = explosive("mining_charge", 2.5f, 50, true);
+        DEEP_CHARGE = explosive("deep_charge", 3.5f, 60, true);
         MACHINE_TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("machine"),
-            BlockEntityType.Builder.create(MachineEntity::new, BASIC_DRILL, ADVANCED_DRILL, CRUSHER).build(null));
+            BlockEntityType.Builder.create(MachineEntity::new, BASIC_DRILL, ADVANCED_DRILL, CRUSHER, SHAFT_SINKER).build(null));
         Registry.register(Registries.ITEM_GROUP, RegistryKey.of(RegistryKeys.ITEM_GROUP, id("engineering")),
             FabricItemGroup.builder().displayName(Text.translatable("itemGroup.deep_engineering.engineering"))
                 .icon(() -> new ItemStack(BASIC_DRILL))
                 .entries((context, entries) -> ITEMS.values().forEach(entries::add)).build());
+    }
+
+    private static IndustrialTntBlock explosive(String name, float power, int fuse, boolean small) {
+        AbstractBlock.Settings settings = AbstractBlock.Settings.copy(Blocks.TNT)
+            .nonOpaque().luminance(s -> s.get(IndustrialTntBlock.LIT) ? 9 : 0);
+        return block(name, new IndustrialTntBlock(settings, power, fuse, small));
     }
 
     private static MachineBlock machine() {

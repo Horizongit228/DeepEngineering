@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "HTH",
+    " W "
+  ],
+  "key": {
+    "W": {
+      "item": "deep_engineering:tungsten_ingot"
+    },
+    "H": {
+      "item": "deep_engineering:heavy_tnt"
+    },
+    "T": {
+      "item": "minecraft:tnt"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:deep_tnt",
+    "count": 2
+  }
+}

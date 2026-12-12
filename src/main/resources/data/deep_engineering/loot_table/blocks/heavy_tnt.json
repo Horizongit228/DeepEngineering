@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "deep_engineering:heavy_tnt"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "deep_engineering:heavy_tnt",
+          "properties": {
+            "lit": "false"
+          }
+        }
+      ]
+    }
+  ]
+}

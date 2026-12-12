@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.LadderBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -31,13 +33,15 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
     private String reason = "idle";
     private BlockState lastTarget;
     private Item lastInput;
+    private BlockPos lastShaftTarget;
 
     public MachineEntity(BlockPos pos, BlockState state) { super(DeepEngineering.MACHINE_TYPE, pos, state); }
     private boolean crusher() { return getCachedState().isOf(DeepEngineering.CRUSHER); }
     private boolean advanced() { return getCachedState().isOf(DeepEngineering.ADVANCED_DRILL); }
-    private int firstOutput() { return crusher() ? 2 : 1; }
-    private int cost() { return advanced() ? 2 : 1; }
-    private int cycle() { return advanced() ? 40 : crusher() ? 80 : 100; }
+    private boolean shaft() { return getCachedState().isOf(DeepEngineering.SHAFT_SINKER); }
+    private int firstOutput() { return crusher() || shaft() ? 2 : 1; }
+    private int cost() { return advanced() || shaft() ? 2 : 1; }
+    private int cycle() { return shaft() ? 20 : advanced() ? 40 : crusher() ? 80 : 100; }
 
     private static int fuelValue(ItemStack stack) {
         if (stack.isOf(Items.COAL) || stack.isOf(Items.CHARCOAL)) return 8;
@@ -52,8 +56,9 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
 
     private void work(ServerWorld world, BlockPos pos, BlockState state) {
         if (world.isReceivingRedstonePower(pos)) { pause(world, state, "redstone"); return; }
-        if (fuel + fuelValue(inventory.get(0)) < cost()) { pause(world, state, "fuel"); return; }
+        if (!shaft() && fuel + fuelValue(inventory.get(0)) < cost()) { pause(world, state, "fuel"); return; }
         if (crusher()) { crush(world, state); return; }
+        if (shaft()) { sinkShaft(world, state); return; }
 
         BlockPos column = pos.offset(state.get(MachineBlock.FACING));
         if (!world.isChunkLoaded(column)) { pause(world, state, "unloaded"); return; }
@@ -83,6 +88,61 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
         applyOutput(next);
         consumeFuel();
         depth++; progress = 0; lastTarget = null;
+        markDirty();
+    }
+
+    // A three-by-three shaft starts one level below the controller, two blocks in front.
+    // Validate the entire layer before excavating; never force-load neighbouring chunks.
+    private void sinkShaft(ServerWorld world, BlockState state) {
+        Direction facing = state.get(MachineBlock.FACING);
+        BlockPos center = pos.offset(facing, 2).down(depth);
+        if (center.getY() < world.getBottomY()) { pause(world, state, "bottom"); return; }
+        BlockPos ladderPos = center.offset(facing.getOpposite());
+        BlockPos target = null;
+        ItemStack tool = ItemStack.EMPTY;
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+            BlockPos cell = center.add(x, 0, z);
+            if (!world.isChunkLoaded(cell)) { pause(world, state, "unloaded"); return; }
+            if (!world.getWorldBorder().contains(cell)) { pause(world, state, "blocked"); return; }
+            BlockState rock = world.getBlockState(cell);
+            if (rock.isAir() || (cell.equals(ladderPos) && rock.isOf(Blocks.LADDER) &&
+                rock.get(LadderBlock.FACING) == facing && rock.getFluidState().isEmpty())) continue;
+            if (!rock.getFluidState().isEmpty() || rock.hasBlockEntity() ||
+                rock.getBlock() instanceof IndustrialTntBlock || rock.isOf(Blocks.TNT) ||
+                rock.getHardness(world, cell) < 0) { pause(world, state, "blocked"); return; }
+            ItemStack candidate = new ItemStack(rock.isIn(BlockTags.PICKAXE_MINEABLE) ? Items.DIAMOND_PICKAXE :
+                rock.isIn(BlockTags.SHOVEL_MINEABLE) ? Items.DIAMOND_SHOVEL :
+                rock.isIn(BlockTags.AXE_MINEABLE) ? Items.DIAMOND_AXE : Items.AIR);
+            if (candidate.isEmpty() || (rock.isToolRequired() && !candidate.isSuitableFor(rock))) {
+                pause(world, state, "blocked"); return;
+            }
+            if (target == null) { target = cell; tool = candidate; }
+        }
+        if (target == null) {
+            ItemStack ladders = inventory.get(1);
+            if (ladders.isOf(Items.LADDER) && world.getBlockState(ladderPos).isAir()) {
+                BlockState ladder = Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, facing);
+                // No unsupported or magically generated ladders.
+                if (ladder.canPlaceAt(world, ladderPos) && world.setBlockState(ladderPos, ladder, Block.NOTIFY_ALL)) {
+                    ladders.decrement(1);
+                }
+            }
+            depth++; progress = 0; lastTarget = null; lastShaftTarget = null; markDirty();
+            setActive(world, state, true, "working");
+            return;
+        }
+        if (fuel + fuelValue(inventory.get(0)) < cost()) { pause(world, state, "fuel"); return; }
+        BlockState rock = world.getBlockState(target);
+        if (!target.equals(lastShaftTarget) || lastTarget != rock) {
+            lastShaftTarget = target; lastTarget = rock; progress = 0;
+        }
+        if (!advance(world, state)) return;
+        DefaultedList<ItemStack> next = simulateOutput(Block.getDroppedStacks(rock, world, target, null, null, tool));
+        if (next == null) { pause(world, state, "full"); return; }
+        if (!world.breakBlock(target, false)) { pause(world, state, "blocked"); return; }
+        applyOutput(next);
+        consumeFuel();
+        progress = 0; lastTarget = null; lastShaftTarget = null;
         markDirty();
     }
 
@@ -165,7 +225,7 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
         Inventories.readNbt(nbt, inventory, registries);
         depth = Math.max(1, Math.min(4096, nbt.getInt("Depth")));
         fuel = Math.max(0, Math.min(80, nbt.getInt("Fuel")));
-        progress = 0; lastTarget = null; lastInput = null;
+        progress = 0; lastTarget = null; lastInput = null; lastShaftTarget = null;
     }
     @Override public int size() { return inventory.size(); }
     @Override public boolean isEmpty() { return inventory.stream().allMatch(ItemStack::isEmpty); }
@@ -191,17 +251,17 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
             player.squaredDistanceTo(pos.getX()+0.5, pos.getY()+0.5, pos.getZ()+0.5) <= 64;
     }
     @Override public boolean isValid(int slot, ItemStack stack) {
-        return slot == 0 ? fuelValue(stack) > 0 : crusher() && slot == 1 && DeepEngineering.CRUSHING.containsKey(stack.getItem());
+        return slot == 0 ? fuelValue(stack) > 0 : slot == 1 && (shaft() ? stack.isOf(Items.LADDER) : crusher() && DeepEngineering.CRUSHING.containsKey(stack.getItem()));
     }
     @Override public int[] getAvailableSlots(Direction side) {
         return side == Direction.DOWN ? IntStream.range(firstOutput(), size()).toArray() :
-            crusher() ? new int[]{0,1} : new int[]{0};
+            crusher() || shaft() ? new int[]{0,1} : new int[]{0};
     }
     @Override public boolean canInsert(int slot, ItemStack stack, Direction dir) { return dir != Direction.DOWN && isValid(slot, stack); }
     @Override public boolean canExtract(int slot, ItemStack stack, Direction dir) { return slot >= firstOutput() && dir == Direction.DOWN; }
 
     @Override public Text getDisplayName() {
-        return Text.translatable(crusher() ? "container.deep_engineering.crusher" : advanced() ?
+        return Text.translatable(shaft() ? "container.deep_engineering.shaft_sinker" : crusher() ? "container.deep_engineering.crusher" : advanced() ?
             "container.deep_engineering.advanced_drill" : "container.deep_engineering.basic_drill");
     }
     @Override public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {

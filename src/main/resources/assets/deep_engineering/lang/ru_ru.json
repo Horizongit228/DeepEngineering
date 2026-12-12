@@ -45,5 +45,13 @@
   "status.deep_engineering.unloaded": "Чанк не загружен",
   "status.deep_engineering.bottom": "Дно мира",
   "status.deep_engineering.full": "Выход заполнен",
-  "status.deep_engineering.working": "Работает"
+  "status.deep_engineering.working": "Работает",
+  "block.deep_engineering.shaft_sinker": "Шахтопроходческая машина",
+  "container.deep_engineering.shaft_sinker": "Шахта: топливо / лестницы / выход",
+  "block.deep_engineering.quarry_tnt": "Карьерный TNT",
+  "block.deep_engineering.heavy_tnt": "Тяжёлый TNT",
+  "block.deep_engineering.deep_tnt": "Глубинный TNT",
+  "block.deep_engineering.light_charge": "Лёгкая шашка",
+  "block.deep_engineering.mining_charge": "Шахтная шашка",
+  "block.deep_engineering.deep_charge": "Глубинная шашка"
 }

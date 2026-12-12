@@ -61,8 +61,11 @@ class TextureGenerator {
     }
     static BufferedImage front(String n,boolean on){
         var b=panel(0x515b62);rect(b,2,3,12,10,0x20272d);rect(b,3,4,10,8,0x38434b);
-        int accent=n.equals("advanced_drill")?0x5bbbc5:0xce9b43;
-        if(n.equals("ore_crusher")){
+        int accent=n.equals("shaft_sinker")?0xe5a92f:n.equals("advanced_drill")?0x5bbbc5:0xce9b43;
+        if(n.equals("shaft_sinker")){
+            rect(b,3,4,10,8,0x293139); for(int x=4;x<12;x+=3)rect(b,x,5,2,6,0xe5a92f);
+            rect(b,5,10,6,2,0xc0c7ca);
+        }else if(n.equals("ore_crusher")){
             for(int y=5;y<12;y+=3){rect(b,4,y,8,2,0x9aadb3);px(b,5,y,0xe4e9e9);px(b,10,y+1,0x56636b);}
         }else{
             for(int y=4;y<12;y++){int w=Math.max(1,(12-y)/2);rect(b,8-w,y,w*2,1,y%2==0?accent:shade(accent,-45));}
@@ -73,6 +76,20 @@ class TextureGenerator {
         var b=panel(0x626e74);int c=n.equals("advanced_drill")?0x5bbbc5:0xce9b43;
         rect(b,4,4,8,8,0x293139);rect(b,5,5,6,6,c);
         if(!n.equals("ore_crusher")){rect(b,7,2,2,8,shade(c,30));rect(b,5,3,6,2,shade(c,30));}
+        return b;
+    }
+    static BufferedImage explosive(int c,boolean lit,boolean top,boolean small){
+        var b=noise(c,"explosive"+c+top+small);
+        rect(b,0,0,16,2,shade(c,-46));rect(b,0,14,16,2,shade(c,-46));
+        if(top){
+            rect(b,3,3,10,10,shade(c,25));rect(b,6,6,4,4,0x31343a);
+            rect(b,7,5,2,4,lit?0xffffa1:0x9b7750);
+        }else{
+            for(int x=2;x<16;x+=4)rect(b,x,2,1,12,shade(c,-30));
+            rect(b,0,6,16,4,0xd4cbb4);rect(b,2,7,12,2,0x383531);
+            rect(b,6,6,4,4,lit?0xffdc64:0x53453b);
+        }
+        if(lit){rect(b,0,0,16,1,0xffd77b);rect(b,0,15,16,1,0xffd77b);}
         return b;
     }
     public static void main(String[] args)throws Exception{
@@ -89,8 +106,15 @@ class TextureGenerator {
         save(head(0xa6aeb4),"item/drill_head");save(head(0x65c9d2),"item/hardened_drill_head");
         save(panel(0x667178),"block/machine_casing");var side=panel(0x545e64);
         for(int y=5;y<=11;y+=2)rect(side,4,y,8,1,0x232b30);save(side,"block/machine_side");
-        for(String n:new String[]{"basic_drill","advanced_drill","ore_crusher"}){
+        for(String n:new String[]{"basic_drill","advanced_drill","ore_crusher","shaft_sinker"}){
             save(front(n,false),"block/"+n+"_front");save(front(n,true),"block/"+n+"_on_front");save(top(n),"block/"+n+"_top");
+        }
+        String[] charges={"quarry_tnt","heavy_tnt","deep_tnt","light_charge","mining_charge","deep_charge"};
+        int[] colors={0xd88637,0x9d4248,0x494678,0xe2be46,0x49a08d,0x5474bd};
+        for(int i=0;i<charges.length;i++)for(boolean lit:new boolean[]{false,true}){
+            String name=charges[i]+(lit?"_on":"");
+            save(explosive(colors[i],lit,false,i>=3),"block/"+name+"_side");
+            save(explosive(colors[i],lit,true,i>=3),"block/"+name+"_top");
         }
     }
 }

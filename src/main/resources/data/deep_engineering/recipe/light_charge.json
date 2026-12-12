@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "T",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "T": {
+      "item": "deep_engineering:quarry_tnt"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:light_charge",
+    "count": 4
+  }
+}

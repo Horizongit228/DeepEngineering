@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "deep_engineering:block/deep_charge"
+    },
+    "lit=true": {
+      "model": "deep_engineering:block/deep_charge_on"
+    }
+  }
+}

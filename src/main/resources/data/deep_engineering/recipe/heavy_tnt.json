@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "QTQ",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "deep_engineering:lead_ingot"
+    },
+    "Q": {
+      "item": "deep_engineering:quarry_tnt"
+    },
+    "T": {
+      "item": "minecraft:tnt"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:heavy_tnt",
+    "count": 2
+  }
+}

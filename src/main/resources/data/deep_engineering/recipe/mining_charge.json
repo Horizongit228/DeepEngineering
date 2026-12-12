@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "T",
+    "B"
+  ],
+  "key": {
+    "B": {
+      "item": "deep_engineering:bronze_plate"
+    },
+    "T": {
+      "item": "deep_engineering:heavy_tnt"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:mining_charge",
+    "count": 4
+  }
+}

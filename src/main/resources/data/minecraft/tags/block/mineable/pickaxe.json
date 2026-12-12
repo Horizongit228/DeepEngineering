@@ -16,6 +16,7 @@
     "deep_engineering:machine_casing",
     "deep_engineering:basic_drill",
     "deep_engineering:advanced_drill",
-    "deep_engineering:ore_crusher"
+    "deep_engineering:ore_crusher",
+    "deep_engineering:shaft_sinker"
   ]
 }

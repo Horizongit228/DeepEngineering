@@ -67,4 +67,71 @@ public final class MachineTests implements FabricGameTest {
             context.complete();
         });
     }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 270)
+    public void shaftClearsThreeByThreeAndInstallsLadder(TestContext context) {
+        BlockPos p = new BlockPos(3,3,5), center = new BlockPos(3,2,3);
+        context.setBlockState(p, DeepEngineering.SHAFT_SINKER.getDefaultState().with(MachineBlock.FACING, Direction.NORTH));
+        context.setBlockState(new BlockPos(3,2,5), Blocks.STONE);
+        for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) {
+            context.setBlockState(center.add(x,0,z), Blocks.STONE);
+            context.setBlockState(center.add(x,-1,z), Blocks.BEDROCK);
+        }
+        MachineEntity machine = (MachineEntity) context.getBlockEntity(p);
+        machine.setStack(0, new ItemStack(Items.COAL, 3));
+        machine.setStack(1, new ItemStack(Items.LADDER));
+        context.waitAndRun(220, () -> {
+            for (int x=-1;x<=1;x++) for (int z=-1;z<=1;z++) {
+                BlockPos cell=center.add(x,0,z);
+                context.assertTrue(context.getBlockState(cell).isOf(x==0 && z==1 ? Blocks.LADDER : Blocks.AIR), "Shaft layer incomplete");
+                context.assertTrue(context.getBlockState(cell.down()).isOf(Blocks.BEDROCK), "Bedrock destroyed");
+            }
+            context.assertTrue(machine.getStack(2).isOf(Items.COBBLESTONE) && machine.getStack(2).getCount()==9, "Missing shaft output");
+            context.assertTrue(machine.getStack(1).isEmpty(), "Ladder was not consumed");
+            context.complete();
+        });
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 85)
+    public void shaftStopsAtObstacle(TestContext context) {
+        BlockPos p = new BlockPos(3,3,5), center = new BlockPos(3,2,3);
+        context.setBlockState(p, DeepEngineering.SHAFT_SINKER.getDefaultState().with(MachineBlock.FACING, Direction.NORTH));
+        context.setBlockState(center, Blocks.CHEST);
+        context.setBlockState(center.add(-1,0,-1), Blocks.STONE);
+        MachineEntity machine = (MachineEntity) context.getBlockEntity(p);
+        machine.setStack(0, new ItemStack(Items.COAL, 3));
+        context.waitAndRun(65, () -> {
+            context.assertTrue(context.getBlockState(center).isOf(Blocks.CHEST), "Protected block entity removed");
+            context.assertTrue(context.getBlockState(center.add(-1,0,-1)).isOf(Blocks.STONE), "Excavated an obstructed layer");
+            context.assertTrue(machine.getStack(0).getCount()==3, "Fuel consumed on obstruction");
+            context.complete();
+        });
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 100)
+    public void chargeDetonatesAfterFuse(TestContext context) {
+        BlockPos p = new BlockPos(3,3,3);
+        context.setBlockState(p, DeepEngineering.LIGHT_CHARGE);
+        context.setBlockState(p.east(), Blocks.WHITE_WOOL);
+        BlockPos absolute = context.getAbsolutePos(p);
+        context.assertTrue(DeepEngineering.LIGHT_CHARGE.prime(context.getWorld(), absolute), "Could not prime charge");
+        context.assertTrue(context.getBlockState(p).get(IndustrialTntBlock.LIT), "Fuse is not active");
+        context.waitAndRun(15, () -> context.assertTrue(context.getBlockState(p).isOf(DeepEngineering.LIGHT_CHARGE), "Fuse too short"));
+        context.waitAndRun(70, () -> {
+            context.assertTrue(context.getBlockState(p).isAir(), "Charge failed to detonate");
+            context.complete();
+        });
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 110)
+    public void redstonePrimesQuarryTnt(TestContext context) {
+        BlockPos p = new BlockPos(3,3,3);
+        context.setBlockState(p, DeepEngineering.QUARRY_TNT);
+        context.setBlockState(p.east(), Blocks.REDSTONE_BLOCK);
+        context.waitAndRun(5, () -> context.assertTrue(context.getBlockState(p).get(IndustrialTntBlock.LIT), "Redstone did not ignite TNT"));
+        context.waitAndRun(85, () -> {
+            context.assertTrue(context.getBlockState(p).isAir(), "TNT failed to detonate");
+            context.complete();
+        });
+    }
 }

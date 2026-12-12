@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "T",
+    "S"
+  ],
+  "key": {
+    "S": {
+      "item": "deep_engineering:silver_ingot"
+    },
+    "T": {
+      "item": "deep_engineering:deep_tnt"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:deep_charge",
+    "count": 4
+  }
+}

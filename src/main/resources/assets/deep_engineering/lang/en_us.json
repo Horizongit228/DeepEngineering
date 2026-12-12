@@ -45,5 +45,13 @@
   "status.deep_engineering.unloaded": "Chunk unloaded",
   "status.deep_engineering.bottom": "World bottom",
   "status.deep_engineering.full": "Output full",
-  "status.deep_engineering.working": "Working"
+  "status.deep_engineering.working": "Working",
+  "block.deep_engineering.shaft_sinker": "Shaft Sinker",
+  "container.deep_engineering.shaft_sinker": "Shaft: fuel / ladders / output",
+  "block.deep_engineering.quarry_tnt": "Quarry TNT",
+  "block.deep_engineering.heavy_tnt": "Heavy TNT",
+  "block.deep_engineering.deep_tnt": "Deep TNT",
+  "block.deep_engineering.light_charge": "Light Charge",
+  "block.deep_engineering.mining_charge": "Mining Charge",
+  "block.deep_engineering.deep_charge": "Deep Charge"
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "deep_engineering:block/heavy_tnt_side",
+    "top": "deep_engineering:block/heavy_tnt_top",
+    "bottom": "deep_engineering:block/heavy_tnt_top"
+  }
+}

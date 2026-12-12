@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WHW",
+    "ACA",
+    "GLG"
+  ],
+  "key": {
+    "W": {
+      "item": "deep_engineering:tungsten_ingot"
+    },
+    "H": {
+      "item": "deep_engineering:hardened_drill_head"
+    },
+    "A": {
+      "item": "deep_engineering:advanced_drill"
+    },
+    "C": {
+      "item": "deep_engineering:machine_casing"
+    },
+    "G": {
+      "item": "deep_engineering:mechanical_gear"
+    },
+    "L": {
+      "item": "minecraft:ladder"
+    }
+  },
+  "result": {
+    "id": "deep_engineering:shaft_sinker",
+    "count": 1
+  }
+}
