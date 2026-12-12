@@ -270,4 +270,40 @@ public final class MachineTests implements FabricGameTest {
             c.complete();
         });
     }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 20)
+    public void energyApiRollbackAndCommit(TestContext c){
+        BlockPos p=new BlockPos(3,3,3);c.setBlockState(p,DeepEngineering.BASIC_DRILL);
+        var storage=team.reborn.energy.api.EnergyStorage.SIDED.find(c.getWorld(),c.getAbsolutePos(p),Direction.UP);
+        c.assertTrue(storage!=null,"Missing energy API");
+        try(var tx=net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()){
+            c.assertTrue(storage.insert(100,tx)==100,"Energy insert failed");
+        }
+        c.assertTrue(storage.getAmount()==0,"Aborted energy transaction not restored");
+        try(var tx=net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()){storage.insert(300,tx);tx.commit();}
+        c.assertTrue(storage.getAmount()==300,"Committed energy not saved");c.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 20)
+    public void fluidApiPartialBucketAndRollback(TestContext c){
+        BlockPos p=new BlockPos(3,3,3);c.setBlockState(p,DeepEngineering.FLUID_TANK);
+        var tank=net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.find(c.getWorld(),c.getAbsolutePos(p),Direction.UP);
+        var water=net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant.of(net.minecraft.fluid.Fluids.WATER);
+        long amount=net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants.BUCKET/2;
+        c.assertTrue(tank!=null,"Missing fluid API");
+        try(var tx=net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()){c.assertTrue(tank.insert(water,amount,tx)==amount,"Half-bucket failed");}
+        c.assertTrue(((UtilityEntity)c.getBlockEntity(p)).tankStorage.amount==0,"Fluid rollback failed");
+        try(var tx=net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter()){tank.insert(water,amount,tx);tx.commit();}
+        c.assertTrue(((UtilityEntity)c.getBlockEntity(p)).tankStorage.amount==amount,"Committed fluid lost");c.complete();
+    }
+
+    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 20)
+    public void headSyncDoesNotExposeInventory(TestContext c){
+        BlockPos p=new BlockPos(1,3,1),t=new BlockPos(3,3,3);c.setBlockState(p,DeepEngineering.MINI_QUARRY);c.setBlockState(t,Blocks.STONE);
+        IndustryEntity q=(IndustryEntity)c.getBlockEntity(p);BlockPos at=c.getAbsolutePos(t);
+        q.configure(new int[]{at.getX(),at.getZ(),at.getX()+1,at.getZ()+1},at.getY(),at.getY());
+        q.setStack(0,new ItemStack(Items.COAL));
+        var n=q.toInitialChunkDataNbt(c.getWorld().getRegistryManager());
+        c.assertTrue(n.getBoolean("VisualOnly")&&!n.contains("Page0"),"Private inventory leaked to visual packet");c.complete();
+    }
 }

@@ -177,6 +177,8 @@ public final class MachineEntity extends BlockEntity implements SidedInventory, 
             world.setBlockState(pos, state.with(MachineBlock.ACTIVE, active), Block.NOTIFY_LISTENERS);
         }
     }
+    private final EnergyPort energyPort=new EnergyPort(()->energy,n->energy=n,()->16000,true,false,this::markDirty);
+    public EnergyPort externalEnergy(){return energyPort;}
     public int receiveEnergy(int amount) {
         int accepted = Math.min(Math.max(0, amount), 16000 - energy);
         if (accepted > 0) { energy += accepted; markDirty(); }

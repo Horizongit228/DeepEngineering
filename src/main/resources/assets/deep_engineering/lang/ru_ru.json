@@ -97,5 +97,6 @@
   "block.deep_engineering.fluid_pump": "Промышленный насос",
   "block.deep_engineering.fluid_tank": "Промышленный резервуар",
   "block.deep_engineering.fluid_pipe": "Жидкостная труба",
-  "block.deep_engineering.power_pipe": "Энергетический кабель"
+  "block.deep_engineering.power_pipe": "Энергетический кабель",
+  "block.deep_engineering.quarry_head": "Режущая головка карьера"
 }

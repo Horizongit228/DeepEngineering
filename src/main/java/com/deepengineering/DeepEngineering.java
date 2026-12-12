@@ -34,7 +34,7 @@ public final class DeepEngineering implements ModInitializer {
     public static PipeBlock ITEM_PIPE, EXTRACTION_PIPE, EXPRESS_PIPE, FLUID_PIPE, POWER_PIPE;
     public static UtilityBlock COAL_GENERATOR, FLUID_PUMP, FLUID_TANK;
     public static BlockEntityType<UtilityEntity> UTILITY_TYPE;
-    public static Block QUARRY_MARKER;
+    public static Block QUARRY_MARKER, QUARRY_HEAD;
     public static BlockEntityType<IndustryEntity> INDUSTRY_TYPE;
     public static BlockEntityType<PipeEntity> PIPE_TYPE;
 
@@ -106,6 +106,8 @@ public final class DeepEngineering implements ModInitializer {
         FLUID_TANK = block("fluid_tank", utility());
         UTILITY_TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, id("utility"),
             BlockEntityType.Builder.create(UtilityEntity::new, COAL_GENERATOR, FLUID_PUMP, FLUID_TANK).build(null));
+        QUARRY_HEAD = Registry.register(Registries.BLOCK, id("quarry_head"), new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).nonOpaque()));
+        Compatibility.register();
         QUARRY_MARKER = block("quarry_marker", new Block(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).luminance(s -> 8)));
         ITEMS.put("survey_tool", Registry.register(Registries.ITEM, id("survey_tool"), new SurveyItem(new Item.Settings().maxCount(1))));
         Registry.register(Registries.FEATURE, id("terraced_quarry"), new TerracedQuarryFeature());

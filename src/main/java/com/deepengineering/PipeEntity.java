@@ -1,6 +1,11 @@
 package com.deepengineering;
 
 import java.util.ArrayDeque;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,7 +26,7 @@ import net.minecraft.world.World;
 public final class PipeEntity extends BlockEntity {
     private int rotation;
     public PipeEntity(BlockPos p,BlockState s){super(DeepEngineering.PIPE_TYPE,p,s);}
-    private record Destination(Inventory inv,Direction side,BlockPos pipe){}
+    private record Destination(Storage<ItemVariant> inv,BlockPos pipe){}
     private static int[] slots(Inventory inv,Direction side){return inv instanceof SidedInventory s?s.getAvailableSlots(side):IntStream.range(0,inv.size()).toArray();}
     public static void tick(World world,BlockPos p,BlockState s,PipeEntity e){
         if(!(world instanceof ServerWorld w)||w.isReceivingRedstonePower(p))return;
@@ -31,8 +36,9 @@ public final class PipeEntity extends BlockEntity {
     }
     private void transfer(ServerWorld w,BlockPos p,Direction facing,int amount){
         BlockPos sourcePos=p.offset(facing.getOpposite());
-        if(!w.isChunkLoaded(sourcePos)||!(w.getBlockEntity(sourcePos) instanceof Inventory source))return;
-        int[] input=slots(source,facing);if(input.length==0||source.isEmpty())return;
+        if(!w.isChunkLoaded(sourcePos))return;
+        Storage<ItemVariant> source=ItemStorage.SIDED.find(w,sourcePos,facing);
+        if(source==null||!source.supportsExtraction())return;
         Map<BlockPos,BlockPos> parent=new HashMap<>();ArrayDeque<BlockPos> queue=new ArrayDeque<>();List<Destination> destinations=new ArrayList<>();
         parent.put(p,p);queue.add(p);
         while(!queue.isEmpty()&&parent.size()<=256){
@@ -43,26 +49,25 @@ public final class PipeEntity extends BlockEntity {
                 BlockState state=w.getBlockState(next);
                 if(state.isOf(DeepEngineering.ITEM_PIPE)){
                     if(parent.size()<256&&!parent.containsKey(next)){parent.put(next,here);queue.add(next);}
-                }else if(!(state.getBlock() instanceof PipeBlock)&&w.getBlockEntity(next) instanceof Inventory inv&&inv!=source){
-                    destinations.add(new Destination(inv,dir.getOpposite(),here));
+                }else if(!(state.getBlock() instanceof PipeBlock)&&!state.isAir()){
+                    Storage<ItemVariant> inv=ItemStorage.SIDED.find(w,next,dir.getOpposite());
+                    if(inv!=null&&inv!=source&&inv.supportsInsertion())destinations.add(new Destination(inv,here));
                 }
             }
         }
         if(destinations.isEmpty())return;
-        for(int j=0;j<input.length;j++){
-            int slot=input[(rotation+j)%input.length];ItemStack stack=source.getStack(slot);
-            if(stack.isEmpty()||source instanceof SidedInventory si&&!si.canExtract(slot,stack,facing))continue;
+        List<StorageView<ItemVariant>> input=new ArrayList<>();
+        for(StorageView<ItemVariant> view:source)if(!view.isResourceBlank()&&view.getAmount()>0)input.add(view);
+        if(input.isEmpty())return;
+        for(int j=0;j<input.size();j++){
+            StorageView<ItemVariant> view=input.get((rotation+j)%input.size());
+            ItemVariant item=view.getResource();
             for(Destination destination:destinations){
-                Inventory inv=destination.inv;Direction side=destination.side;
-                for(int out:slots(inv,side)){
-                    if(!inv.isValid(out,stack)||inv instanceof SidedInventory si&&!si.canInsert(out,stack,side))continue;
-                    ItemStack target=inv.getStack(out);
-                    if(!target.isEmpty()&&!ItemStack.areItemsAndComponentsEqual(target,stack))continue;
-                    int max=Math.min(inv.getMaxCountPerStack(),stack.getMaxCount()),move=Math.min(Math.min(amount,stack.getCount()),max-target.getCount());
-                    if(move<=0)continue;
-                    ItemStack taken=source.removeStack(slot,move);if(taken.isEmpty())return;
-                    if(target.isEmpty())inv.setStack(out,taken);else{target.increment(taken.getCount());inv.markDirty();}
-                    source.markDirty();rotation=(rotation+j+1)%input.length;
+                try(Transaction tx=Transaction.openOuter()){
+                    long moved=destination.inv.insert(item,Math.min(amount,view.getAmount()),tx);
+                    if(moved<=0||view.extract(item,moved,tx)!=moved)continue;
+                    tx.commit();rotation=(rotation+j+1)%input.size();
+                    ItemStack taken=item.toStack((int)moved);
                     BlockPos cursor=destination.pipe;int count=0;
                     while(cursor!=null&&count++<256){
                         if(count%3==1||cursor.equals(p))w.spawnParticles(new ItemStackParticleEffect(ParticleTypes.ITEM,taken),

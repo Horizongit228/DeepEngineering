@@ -97,5 +97,6 @@
   "block.deep_engineering.fluid_pump": "Fluid Pump",
   "block.deep_engineering.fluid_tank": "Fluid Tank",
   "block.deep_engineering.fluid_pipe": "Fluid Pipe",
-  "block.deep_engineering.power_pipe": "Power Cable"
+  "block.deep_engineering.power_pipe": "Power Cable",
+  "block.deep_engineering.quarry_head": "Quarry Cutting Head"
 }

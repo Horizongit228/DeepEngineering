@@ -22,11 +22,15 @@ public final class TerracedQuarryFeature extends Feature<DefaultFeatureConfig> {
         StructureWorldAccess w=c.getWorld();
         int cx=(c.getOrigin().getX()&~15)+8,cz=(c.getOrigin().getZ()&~15)+8;
         boolean rectangular=c.getRandom().nextBoolean();int radius=rectangular?10:13;
-        int center=w.getTopY(Heightmap.Type.WORLD_SURFACE_WG,cx,cz)-1;
+        Heightmap.Type height=w instanceof net.minecraft.server.world.ServerWorld?Heightmap.Type.WORLD_SURFACE:Heightmap.Type.WORLD_SURFACE_WG;
+        return carve(w,cx,cz,radius,rectangular,c.getRandom(),height);
+    }
+    static boolean carve(StructureWorldAccess w,int cx,int cz,int radius,boolean rectangular,net.minecraft.util.math.random.Random random,Heightmap.Type height){
+        int center=w.getTopY(height,cx,cz)-1;
         if(center<w.getSeaLevel()+3||center-18<w.getBottomY())return false;
         for(int x=-radius;x<=radius;x++)for(int z=-radius;z<=radius;z++){
             int depth=depthAt(x,z,radius,rectangular);if(depth==0)continue;
-            int y=w.getTopY(Heightmap.Type.WORLD_SURFACE_WG,cx+x,cz+z)-1;
+            int y=w.getTopY(height,cx+x,cz+z)-1;
             if(Math.abs(y-center)>5||!w.isValidForSetBlock(new BlockPos(cx+x,y,cz+z)))return false;
             BlockState surface=w.getBlockState(new BlockPos(cx+x,y,cz+z));
             if(!surface.isOf(Blocks.GRASS_BLOCK)&&!surface.isOf(Blocks.DIRT)&&!surface.isOf(Blocks.STONE)&&!surface.isOf(Blocks.COARSE_DIRT)&&!surface.isOf(Blocks.SAND)&&!surface.isOf(Blocks.GRAVEL))return false;
@@ -35,10 +39,10 @@ public final class TerracedQuarryFeature extends Feature<DefaultFeatureConfig> {
         }
         for(int x=-radius;x<=radius;x++)for(int z=-radius;z<=radius;z++){
             int depth=depthAt(x,z,radius,rectangular);if(depth==0)continue;
-            int y=w.getTopY(Heightmap.Type.WORLD_SURFACE_WG,cx+x,cz+z)-1,floor=center-depth;
+            int y=w.getTopY(height,cx+x,cz+z)-1,floor=center-depth;
             for(int yy=floor+1;yy<=y;yy++)w.setBlockState(new BlockPos(cx+x,yy,cz+z),Blocks.AIR.getDefaultState(),Block.NOTIFY_LISTENERS);
             BlockPos p=new BlockPos(cx+x,floor,cz+z);
-            if(!w.getBlockState(p.down()).isAir()&&floor<=y)w.setBlockState(p,x>=0&&Math.abs(z)<=1?Blocks.GRAVEL.getDefaultState():c.getRandom().nextInt(5)==0?Blocks.ANDESITE.getDefaultState():Blocks.STONE.getDefaultState(),Block.NOTIFY_LISTENERS);
+            if(w.getBlockState(p.down()).isSolidBlock(w,p.down())&&floor<=y)w.setBlockState(p,x>=0&&Math.abs(z)<=1?Blocks.GRAVEL.getDefaultState():random.nextInt(5)==0?Blocks.ANDESITE.getDefaultState():Blocks.STONE.getDefaultState(),Block.NOTIFY_LISTENERS);
         }
         return true;
     }

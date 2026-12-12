@@ -34,6 +34,34 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
     private long cursor;
     private QuarryArea area;
     private String reason="unconfigured";
+    private BlockPos head, previousHead;
+    private long headChanged;
+    private final EnergyPort energyPort=new EnergyPort(()->energy,n->energy=n,()->16000,true,false,this::markDirty);
+    public EnergyPort externalEnergy(){return energyPort;}
+    public BlockPos visualHead(){return head;}
+    public BlockPos previousVisualHead(){return previousHead==null?head:previousHead;}
+    public long visualChanged(){return headChanged;}
+    public int visualTop(){return top;}
+    public boolean visualActive(){return getCachedState().get(IndustryBlock.ACTIVE);}
+    private void updateHead(ServerWorld w,BlockPos target){
+        if(target.equals(head))return;
+        head=target;
+    }
+    private BlockPos lastSentHead;
+    private long lastHeadSync=-100;
+    private void syncHead(ServerWorld w,boolean force){
+        if(force||(!java.util.Objects.equals(head,lastSentHead)&&w.getTime()-lastHeadSync>=4)){
+            lastSentHead=head;lastHeadSync=w.getTime();w.getChunkManager().markForUpdate(pos);
+        }
+    }
+    @Override public net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket toUpdatePacket(){
+        return net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket.create(this);
+    }
+    @Override public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup r){
+        NbtCompound n=new NbtCompound();n.putBoolean("VisualOnly",true);n.putInt("Top",top);
+        if(head!=null)n.putLong("Head",head.asLong());
+        return n;
+    }
     public IndustryEntity(BlockPos pos,BlockState state){
         super(DeepEngineering.INDUSTRY_TYPE,pos,state);
         quarry=!state.isOf(DeepEngineering.QUARRY_DEPOT)&&!state.isOf(DeepEngineering.INDUSTRIAL_SILO);
@@ -50,7 +78,7 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
             Math.abs((long)candidate.maxZ-pos.getZ())>limit()+32)return false;
         if(!world.getWorldBorder().contains(new BlockPos(candidate.minX,top,candidate.minZ))||
             !world.getWorldBorder().contains(new BlockPos(candidate.maxX,top,candidate.maxZ)))return false;
-        this.area=candidate;this.top=top;this.bottom=bottom;cursor=0;skipped=0;reason="ready";markDirty();return true;
+        this.area=candidate;this.top=top;this.bottom=bottom;cursor=0;skipped=0;head=null;reason="ready";markDirty();if(world instanceof ServerWorld s)syncHead(s,true);return true;
     }
     private long total(){return area==null?0:(long)area.width()*area.length()*(top-bottom+1);}
     private static int fuelValue(ItemStack s){return s.isOf(Items.COAL)||s.isOf(Items.CHARCOAL)?8:s.isOf(Items.COAL_BLOCK)?80:0;}
@@ -93,6 +121,7 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
                 }
                 if(!remaining.isEmpty()){active(w,s,false,"full");markDirty();return;}
             }
+            updateHead(w,target);
             if(!w.breakBlock(target,false)){cursor++;skipped++;continue;}
             for(int i=1;i<size();i++)inventory.set(i,next.get(i));
             consume();cursor++;mined++;
@@ -101,6 +130,8 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
     }
     private void active(ServerWorld w,BlockState state,boolean on,String why){
         reason=why;BlockState now=w.getBlockState(pos);
+        if(!on&&why.equals("complete"))head=null;
+        syncHead(w,false);
         if(now.getBlock()==state.getBlock()&&now.get(IndustryBlock.ACTIVE)!=on)w.setBlockState(pos,now.with(IndustryBlock.ACTIVE,on),Block.NOTIFY_LISTENERS);
     }
     // Slot indices in vanilla inventory NBT are bytes; use separate 54-slot pages.
@@ -111,11 +142,18 @@ public final class IndustryEntity extends BlockEntity implements SidedInventory,
             for(int i=0;i<54;i++)part.set(i,inventory.get(p*54+i));
             NbtCompound tag=new NbtCompound();Inventories.writeNbt(tag,part,r);n.put("Page"+p,tag);
         }
-        n.putInt("Page",page);n.putInt("Top",top);n.putInt("Bottom",bottom);n.putLong("Cursor",cursor);
+        if(head!=null)n.putLong("Head",head.asLong());n.putInt("Page",page);n.putInt("Top",top);n.putInt("Bottom",bottom);n.putLong("Cursor",cursor);
         n.putInt("Energy",energy);n.putInt("Fuel",fuel);n.putInt("Skipped",skipped);if(area!=null)n.putIntArray("Vertices",area.vertices());
     }
     @Override protected void readNbt(NbtCompound n,RegistryWrapper.WrapperLookup r){
-        super.readNbt(n,r);inventory.clear();
+        super.readNbt(n,r);
+        if(n.getBoolean("VisualOnly")){
+            previousHead=head;head=n.contains("Head")?BlockPos.fromLong(n.getLong("Head")):null;top=n.getInt("Top");
+            headChanged=world==null?0:world.getTime();
+            return;
+        }
+        head=n.contains("Head")?BlockPos.fromLong(n.getLong("Head")):null;
+        inventory.clear();
         for(int p=0;p<size()/54;p++){
             DefaultedList<ItemStack> part=DefaultedList.ofSize(54,ItemStack.EMPTY);
             Inventories.readNbt(n.getCompound("Page"+p),part,r);

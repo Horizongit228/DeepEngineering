@@ -46,3 +46,9 @@ Industrial mining and metallurgy. Java 21, Fabric Loader 0.16.10+, Fabric API 0.
 Install JDK 21 and Gradle 8.8. Run `gradle build` then use `build/libs/deep-engineering-0.4.0.jar` (not the sources JAR). Run `gradle runClient` to play in a development environment, `gradle runGameTest` to execute server tests. The build generates original pixel textures with the included Java generator.
 
 GitHub Actions compiles the mod, uploads the remapped JAR, and runs seventeen server GameTests (real mining, crushing, fuel gating, advanced drill, shaft excavation and obstacle handling, charge fuse and redstone ignition). The first green run is the verification gate. Manual client checks: place machines, inspect textures and GUI, craft survival recipes, generate new chunks, test hoppers and redstone, save/reload.
+
+## 0.4.1 — animated extraction and interoperability
+- Client-side rotating 3D cutting head and vertical suspension follow the actual mined position; interpolated updates every four ticks, no extra item entities, no inventory data in visual packets. The controller must be within the client's tracked chunks.
+- Fabric Transfer API for item networks and tanks, including partial bucket transactions and other fluid variants. Existing water/lava bucket NBT migrates automatically. Pumps can move fluid from other API storages. Tank bucket interactions remain water/lava only.
+- Team Reborn Energy 4.1.0 is bundled as a nested mod. External energy API uses the original DE buffer, 1 DE = 1 API unit. Generator exports to compatible consumers; machines accept external sources. No duplication of stored energy, rollback supported.
+- Worldgen uses a surface height placement before biome selection. Server-side carving uses the runtime heightmap when invoked manually.
